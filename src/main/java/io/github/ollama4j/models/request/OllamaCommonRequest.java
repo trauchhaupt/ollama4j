@@ -65,6 +65,11 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
 
     public T setModel(String model) {
         this.model = model;
+        return self();
+    }
+
+    @SuppressWarnings("unchecked")
+    private T self() {
         return (T) this;
     }
 
@@ -74,7 +79,7 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
 
     public T setFormat(Object format) {
         this.format = format;
-        return (T) this;
+        return self();
     }
 
     public Map<String, Object> getOptions() {
@@ -83,7 +88,7 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
 
     public T setOptions(Map<String, Object> options) {
         this.options = options;
-        return (T) this;
+        return self();
     }
 
     public String getTemplate() {
@@ -92,7 +97,7 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
 
     public T setTemplate(String template) {
         this.template = template;
-        return (T) this;
+        return self();
     }
 
     public boolean isStream() {
@@ -101,7 +106,7 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
 
     public T setStream(boolean stream) {
         this.stream = stream;
-        return (T) this;
+        return self();
     }
 
     public String getKeepAlive() {
@@ -110,7 +115,7 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
 
     public T setKeepAlive(String keepAlive) {
         this.keepAlive = keepAlive;
-        return (T) this;
+        return self();
     }
 
     @Override

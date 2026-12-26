@@ -27,7 +27,7 @@ import static io.github.ollama4j.utils.Utils.getObjectMapper;
  * href="https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Generate
  * chat completion</a>
  */
-@SuppressWarnings("NullableProblems")
+@SuppressWarnings({"NullableProblems", "unused"})
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaChatMessage {
 
@@ -66,7 +66,8 @@ public class OllamaChatMessage {
         this.images = images;
     }
 
-    public @NonNull OllamaChatMessageRole getRole() {
+    @NonNull
+    public OllamaChatMessageRole getRole() {
         return role;
     }
 
@@ -75,7 +76,8 @@ public class OllamaChatMessage {
         return this;
     }
 
-    public @NonNull String getResponse() {
+    @NonNull
+    public String getResponse() {
         return response;
     }
 
@@ -107,7 +109,7 @@ public class OllamaChatMessage {
 
     @NotNull
     public List<byte[]> getImages() {
-        if ( images == null)
+        if (images == null)
             return Collections.emptyList();
         return images;
     }

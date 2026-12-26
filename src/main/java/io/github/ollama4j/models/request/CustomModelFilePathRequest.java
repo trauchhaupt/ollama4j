@@ -11,6 +11,7 @@ package io.github.ollama4j.models.request;
 import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
 
+@SuppressWarnings("unused")
 public class CustomModelFilePathRequest {
     private String name;
     private String path;
