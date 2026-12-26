@@ -2,7 +2,6 @@ module ollama4j {
     requires com.fasterxml.jackson.annotation;
     requires java.net.http;
     requires org.apache.logging.log4j;
-    requires org.jspecify;
     requires tools.jackson.core;
     requires tools.jackson.databind;
     requires jakarta.validation;
@@ -17,4 +16,6 @@ module ollama4j {
     exports io.github.ollama4j.exceptions;
     exports io.github.ollama4j.tools;
     exports io.github.ollama4j.utils;
+
+    opens io.github.ollama4j.models.chat to tools.jackson.databind;
 }

@@ -25,7 +25,7 @@ public class OllamaChatMessageRole {
     public static final OllamaChatMessageRole TOOL = new OllamaChatMessageRole("tool");
     private static final List<OllamaChatMessageRole> roles = new ArrayList<>(List.of(SYSTEM, USER, ASSISTANT, TOOL));
     @JsonValue
-    private final String roleName;
+    private String roleName;
 
     public OllamaChatMessageRole(String roleName) {
         this.roleName = roleName;

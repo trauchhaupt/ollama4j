@@ -12,7 +12,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.ollama4j.utils.FileToBase64Serializer;
 import jakarta.validation.constraints.NotNull;
-import org.jspecify.annotations.NonNull;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.util.Collections;
@@ -31,10 +30,10 @@ import static io.github.ollama4j.utils.Utils.getObjectMapper;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaChatMessage {
 
-    @NonNull
+    @NotNull
     private OllamaChatMessageRole role;
     @JsonProperty("content")
-    @NonNull
+    @NotNull
     private String response;
     private String thinking;
     @JsonProperty("tool_calls")
@@ -66,22 +65,22 @@ public class OllamaChatMessage {
         this.images = images;
     }
 
-    @NonNull
+    @NotNull
     public OllamaChatMessageRole getRole() {
         return role;
     }
 
-    public OllamaChatMessage setRole(@NonNull OllamaChatMessageRole role) {
+    public OllamaChatMessage setRole(@NotNull OllamaChatMessageRole role) {
         this.role = role;
         return this;
     }
 
-    @NonNull
+    @NotNull
     public String getResponse() {
         return response;
     }
 
-    public OllamaChatMessage setResponse(@NonNull String response) {
+    public OllamaChatMessage setResponse(@NotNull String response) {
         this.response = response;
         return this;
     }

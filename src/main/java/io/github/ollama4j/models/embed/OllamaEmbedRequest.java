@@ -9,7 +9,7 @@
 package io.github.ollama4j.models.embed;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import org.jspecify.annotations.NonNull;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.*;
 
@@ -17,10 +17,10 @@ import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
 @SuppressWarnings({"NullableProblems", "UnusedReturnValue"})
 public class OllamaEmbedRequest {
-    @NonNull
+    @NotNull
     private String model;
 
-    @NonNull
+    @NotNull
     private List<String> input;
 
     private Map<String, Object> options;
