@@ -13,12 +13,6 @@ import org.apache.logging.log4j.Logger;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.Objects;
 
 public class Utils {
@@ -35,51 +29,10 @@ public class Utils {
         return objectMapper;
     }
 
-    public static byte[] loadImageBytesFromUrl(
-            String imageUrl, int connectTimeoutSeconds, int readTimeoutSeconds)
-            throws IOException, InterruptedException {
-        LOG.debug(
-                "Attempting to load image from URL: {} (connectTimeout={}s, readTimeout={}s)",
-                imageUrl,
-                connectTimeoutSeconds,
-                readTimeoutSeconds);
-        HttpClient client =
-                HttpClient.newBuilder()
-                        .connectTimeout(Duration.ofSeconds(connectTimeoutSeconds))
-                        .build();
-        HttpRequest request =
-                HttpRequest.newBuilder()
-                        .uri(URI.create(imageUrl))
-                        .timeout(Duration.ofSeconds(readTimeoutSeconds))
-                        .header("User-Agent", "Mozilla/5.0")
-                        .GET()
-                        .build();
-        LOG.debug("Sending HTTP GET request to {}", imageUrl);
-        HttpResponse<byte[]> response =
-                client.send(request, HttpResponse.BodyHandlers.ofByteArray());
-        LOG.debug("Received HTTP response with status code: {}", response.statusCode());
-        if (response.statusCode() >= 200 && response.statusCode() < 300) {
-            LOG.debug(
-                    "Successfully loaded image from URL: {} ({} bytes)",
-                    imageUrl,
-                    response.body().length);
-            return response.body();
-        } else {
-            LOG.error(
-                    "Failed to load image from URL: {}. HTTP status: {}",
-                    imageUrl,
-                    response.statusCode());
-            throw new IOException("Failed to load image: HTTP " + response.statusCode());
-        }
-    }
-
     public static File getFileFromClasspath(String fileName) {
         LOG.debug("Trying to load file from classpath: {}", fileName);
         ClassLoader classLoader = Utils.class.getClassLoader();
         return new File(Objects.requireNonNull(classLoader.getResource(fileName)).getFile());
     }
 
-    public static String toJSON(Object object) {
-        return Utils.getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(object);
-    }
 }

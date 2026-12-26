@@ -14,6 +14,7 @@ import io.github.ollama4j.utils.Utils;
 
 import java.time.OffsetDateTime;
 
+@SuppressWarnings("unused")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Model {
 

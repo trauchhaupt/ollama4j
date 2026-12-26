@@ -17,5 +17,5 @@ module ollama4j {
     exports io.github.ollama4j.models.generate;
     exports io.github.ollama4j.exceptions;
     exports io.github.ollama4j.tools;
-
+    exports io.github.ollama4j.utils;
 }

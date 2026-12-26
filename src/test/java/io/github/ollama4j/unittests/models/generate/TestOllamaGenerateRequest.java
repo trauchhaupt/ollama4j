@@ -135,6 +135,6 @@ class TestOllamaGenerateRequest {
         request2.setSystem("system");
         assertNotEquals(request1, request2);
 
-        assertNotEquals(request1, new Object());
+        assertNotEquals(new Object(), request1);
     }
 }

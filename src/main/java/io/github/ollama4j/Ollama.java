@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
  * <p>This class provides methods for model management, chat, embeddings, tool registration, and
  * more.
  */
-@SuppressWarnings({"DuplicatedCode", "resource", "SpellCheckingInspection", "unused", "UnusedReturnValue"})
+@SuppressWarnings({"DuplicatedCode", "resource", "unused", "UnusedReturnValue"})
 public class Ollama {
 
     private static final Logger LOG = LogManager.getLogger(Ollama.class);

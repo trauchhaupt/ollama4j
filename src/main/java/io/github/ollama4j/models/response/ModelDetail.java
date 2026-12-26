@@ -15,6 +15,7 @@ import io.github.ollama4j.utils.Utils;
 import java.util.Map;
 import java.util.Objects;
 
+@SuppressWarnings("unused")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ModelDetail {
     private String license;

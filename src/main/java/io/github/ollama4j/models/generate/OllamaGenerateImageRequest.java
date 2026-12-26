@@ -10,6 +10,7 @@ package io.github.ollama4j.models.generate;
 
 import io.github.ollama4j.utils.OllamaRequestBody;
 
+@SuppressWarnings("unused")
 public class OllamaGenerateImageRequest implements OllamaRequestBody {
     private String model;
     private String prompt;

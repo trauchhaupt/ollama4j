@@ -35,7 +35,7 @@ class TestOllamaToolsResult {
 
         List<ToolResult> list = tr.getToolResults();
         assertEquals(2, list.size());
-        assertEquals("fn1", list.get(0).getFunctionName());
+        assertEquals("fn1", list.getFirst().getFunctionName());
         assertEquals(Map.of("a", 1), list.get(0).getFunctionArguments());
         assertEquals("r1", list.get(0).getResult());
 

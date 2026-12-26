@@ -65,7 +65,7 @@ class TestModelClasses {
     }
 
     @Test
-    void testModelWithCapabilitiesDeserialization() throws Exception {
+    void testModelWithCapabilitiesDeserialization() {
         String json =
                 """
                         {
@@ -96,7 +96,7 @@ class TestModelClasses {
         assertNotNull(response.getModels());
         assertEquals(1, response.getModels().size());
 
-        Model model = response.getModels().get(0);
+        Model model = response.getModels().getFirst();
         assertEquals("tinyllama:latest", model.getName());
         assertEquals(637700138L, model.getSize());
         assertNotNull(model.getCapabilities());
