@@ -4,6 +4,7 @@ import io.github.ollama4j.utils.Utils;
 
 import java.util.Objects;
 
+@SuppressWarnings("unused")
 public class ToolSpec {
     private String name;
     private String description;
