@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.Objects;
 
+@SuppressWarnings("UnusedReturnValue")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ModelPullResponse {
     private String status;

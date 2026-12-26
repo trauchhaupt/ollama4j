@@ -11,6 +11,7 @@ package io.github.ollama4j.models.chat;
 import io.github.ollama4j.tools.OllamaToolCallsFunction;
 
 
+@SuppressWarnings("unused")
 public class OllamaChatToolCalls {
 
     private String id;

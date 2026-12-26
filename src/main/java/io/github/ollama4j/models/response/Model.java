@@ -14,7 +14,7 @@ import io.github.ollama4j.utils.Utils;
 
 import java.time.OffsetDateTime;
 
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Model {
 
@@ -56,41 +56,17 @@ public class Model {
         return name.split(":")[1];
     }
 
+    public String getName() {
+        return name;
+    }
+
     public Model setName(String name) {
         this.name = name;
         return this;
     }
 
-    public String getName() {
-        return name;
-    }
-
     public String getModelIdentifier() {
         return modelIdentifier;
-    }
-
-    public OffsetDateTime getModifiedAt() {
-        return modifiedAt;
-    }
-
-    public OffsetDateTime getExpiresAt() {
-        return expiresAt;
-    }
-
-    public String getDigest() {
-        return digest;
-    }
-
-    public long getSize() {
-        return size;
-    }
-
-    public ModelMeta getModelMeta() {
-        return modelMeta;
-    }
-
-    public String[] getCapabilities() {
-        return capabilities;
     }
 
     public Model setModelIdentifier(String modelIdentifier) {
@@ -98,9 +74,17 @@ public class Model {
         return this;
     }
 
+    public OffsetDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
     public Model setModifiedAt(OffsetDateTime modifiedAt) {
         this.modifiedAt = modifiedAt;
         return this;
+    }
+
+    public OffsetDateTime getExpiresAt() {
+        return expiresAt;
     }
 
     public Model setExpiresAt(OffsetDateTime expiresAt) {
@@ -108,9 +92,17 @@ public class Model {
         return this;
     }
 
+    public String getDigest() {
+        return digest;
+    }
+
     public Model setDigest(String digest) {
         this.digest = digest;
         return this;
+    }
+
+    public long getSize() {
+        return size;
     }
 
     public Model setSize(long size) {
@@ -118,9 +110,17 @@ public class Model {
         return this;
     }
 
+    public ModelMeta getModelMeta() {
+        return modelMeta;
+    }
+
     public Model setModelMeta(ModelMeta modelMeta) {
         this.modelMeta = modelMeta;
         return this;
+    }
+
+    public String[] getCapabilities() {
+        return capabilities;
     }
 
     public Model setCapabilities(String[] capabilities) {

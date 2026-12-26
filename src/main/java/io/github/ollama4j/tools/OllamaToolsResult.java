@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings({"UnusedReturnValue", "unused"})
 public class OllamaToolsResult {
     private OllamaResult modelResult;
     private Map<ToolFunctionCallSpec, Object> toolResults;

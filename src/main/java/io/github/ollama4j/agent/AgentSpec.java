@@ -15,6 +15,7 @@ import java.util.List;
  *   <li>{@code requestTimeoutSeconds}: Timeout for requests
  * </ul>
  */
+@SuppressWarnings("unused")
 public class AgentSpec {
     private String name;
     private String description;

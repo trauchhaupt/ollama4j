@@ -11,13 +11,11 @@ package io.github.ollama4j.models.embed;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jspecify.annotations.NonNull;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
-@SuppressWarnings("NullableProblems")
+@SuppressWarnings({"NullableProblems", "UnusedReturnValue"})
 public class OllamaEmbedRequest {
     @NonNull
     private String model;
@@ -34,6 +32,8 @@ public class OllamaEmbedRequest {
     private Boolean truncate = true;
 
     public OllamaEmbedRequest() {
+        this.input = new ArrayList<>();
+        this.options = new HashMap<>();
     }
 
     public OllamaEmbedRequest(String model, List<String> input) {

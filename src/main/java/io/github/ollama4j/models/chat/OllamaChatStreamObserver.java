@@ -10,6 +10,7 @@ package io.github.ollama4j.models.chat;
 
 import io.github.ollama4j.models.generate.OllamaGenerateTokenHandler;
 
+@SuppressWarnings("unused")
 public class OllamaChatStreamObserver implements OllamaChatTokenHandler {
     private OllamaGenerateTokenHandler thinkingStreamHandler;
     private OllamaGenerateTokenHandler responseStreamHandler;

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+@SuppressWarnings("UnusedReturnValue")
 public class Parameters {
     private Map<String, Property> properties;
     private List<String> required = new ArrayList<>();
@@ -82,7 +83,7 @@ public class Parameters {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Parameters that = (Parameters) o;
-        return Objects.equals(toString(), that.toString()) ;
+        return Objects.equals(toString(), that.toString());
     }
 
     @Override

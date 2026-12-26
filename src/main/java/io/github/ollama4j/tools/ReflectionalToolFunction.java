@@ -16,6 +16,7 @@ import java.util.Map;
 /**
  * Specification of a {@link ToolFunction} that provides the implementation via java reflection calling.
  */
+@SuppressWarnings("unused")
 public class ReflectionalToolFunction implements ToolFunction {
 
     private Object functionHolder;

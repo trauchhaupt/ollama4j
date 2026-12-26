@@ -17,6 +17,7 @@ import java.time.Duration;
 /**
  * Abstract helper class to call the ollama api server.
  */
+@SuppressWarnings("unused")
 public abstract class OllamaEndpointCaller {
 
     private final String host;

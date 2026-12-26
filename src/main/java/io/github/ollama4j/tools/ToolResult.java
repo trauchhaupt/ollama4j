@@ -2,6 +2,7 @@ package io.github.ollama4j.tools;
 
 import java.util.Map;
 
+@SuppressWarnings("unused")
 public class ToolResult {
     private String functionName;
     private Map<String, Object> functionArguments;

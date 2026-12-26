@@ -45,7 +45,7 @@ class TestOllamaGenerateRequest {
     }
 
     @Test
-    void testContextSerializesAsIntArrayAndRoundTrips() throws Exception {
+    void testContextSerializesAsIntArrayAndRoundTrips() {
         ObjectMapper mapper = io.github.ollama4j.utils.Utils.getObjectMapper();
         OllamaGenerateRequest request =
                 OllamaGenerateRequest.builder()

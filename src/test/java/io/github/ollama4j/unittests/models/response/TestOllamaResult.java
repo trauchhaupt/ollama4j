@@ -84,6 +84,7 @@ class TestOllamaResult {
         assertThrows(RuntimeException.class, () -> result.getStructuredResponse(TestPojo.class));
     }
 
+    @SuppressWarnings("unused")
     static class TestPojo {
         private String key;
 

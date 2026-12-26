@@ -102,6 +102,7 @@ class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatR
         assertEquals("custom", deserializeRequest.getOptions().get("cust_str"));
     }
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Test
     void testRequestWithInvalidCustomOption() {
 

@@ -8,6 +8,7 @@
  */
 package io.github.ollama4j.models.request;
 
+@SuppressWarnings("unused")
 public class BearerAuth extends Auth {
     private String bearerToken;
 

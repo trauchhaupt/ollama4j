@@ -10,7 +10,6 @@ package io.github.ollama4j.tools;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -47,28 +46,6 @@ public class Tools {
             return tools;
         } catch (Exception e) {
             throw new RuntimeException("Failed to load tools from file: " + filePath, e);
-        }
-    }
-
-    public static List<Tool> fromYAMLFile(String filePath, Map<String, ToolFunction> functionMap) {
-        try {
-            ObjectMapper mapper = new YAMLMapper();
-            List<Map<String, Object>> rawTools = mapper.readValue(new File(filePath), new TypeReference<>() {
-            });
-            List<Tool> tools = new ArrayList<>();
-            for (Map<String, Object> rawTool : rawTools) {
-                String yaml = mapper.writeValueAsString(rawTool);
-                Tool tool = mapper.readValue(yaml, Tool.class);
-                String toolName = tool.getToolSpec().getName();
-                ToolFunction function = functionMap.get(toolName);
-                if (function != null) {
-                    tool.setToolFunction(function);
-                }
-                tools.add(tool);
-            }
-            return tools;
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to load tools from YAML file: " + filePath, e);
         }
     }
 }

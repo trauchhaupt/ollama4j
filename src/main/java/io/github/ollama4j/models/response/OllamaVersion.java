@@ -8,6 +8,7 @@
  */
 package io.github.ollama4j.models.response;
 
+@SuppressWarnings("unused")
 public class OllamaVersion {
     private String version;
 

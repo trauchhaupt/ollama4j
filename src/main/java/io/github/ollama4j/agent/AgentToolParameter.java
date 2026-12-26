@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
+@SuppressWarnings("unused")
 public class AgentToolParameter {
     /** The parameter's type (e.g., string, number, etc.) */
     private String type;

@@ -29,7 +29,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 
-@SuppressWarnings("resource")
+@SuppressWarnings({"resource", "unused"})
 public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
 
     public static final String ENDPOINT = "/api/generate";

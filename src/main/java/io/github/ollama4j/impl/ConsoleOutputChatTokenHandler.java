@@ -10,6 +10,7 @@ package io.github.ollama4j.impl;
 
 import io.github.ollama4j.models.chat.OllamaChatStreamObserver;
 
+@SuppressWarnings("unused")
 public final class ConsoleOutputChatTokenHandler extends OllamaChatStreamObserver {
     public ConsoleOutputChatTokenHandler() {
         setThinkingStreamHandler(new ConsoleOutputGenerateTokenHandler());

@@ -11,6 +11,7 @@ package io.github.ollama4j.models.generate;
 import java.util.ArrayList;
 import java.util.List;
 
+@SuppressWarnings("unused")
 public class OllamaGenerateStreamObserver {
     private final OllamaGenerateTokenHandler thinkingStreamHandler;
     private final OllamaGenerateTokenHandler responseStreamHandler;

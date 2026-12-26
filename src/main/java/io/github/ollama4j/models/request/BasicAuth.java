@@ -11,6 +11,7 @@ package io.github.ollama4j.models.request;
 import java.util.Base64;
 import java.util.Objects;
 
+@SuppressWarnings("unused")
 public class BasicAuth extends Auth {
     private String username;
     private String password;

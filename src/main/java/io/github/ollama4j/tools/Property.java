@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings("unused")
 public class Property {
     private String type;
     private String description;

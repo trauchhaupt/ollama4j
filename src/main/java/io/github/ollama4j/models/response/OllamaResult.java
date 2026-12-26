@@ -20,7 +20,7 @@ import static io.github.ollama4j.utils.Utils.getObjectMapper;
 /**
  * The type Ollama result.
  */
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaResult {
     /**
@@ -41,7 +41,7 @@ public class OllamaResult {
     /**
      * Get the response time in milliseconds.
      */
-    private long responseTime = 0;
+    private long responseTime;
 
     private String model;
     private String createdAt;

@@ -10,6 +10,7 @@ package io.github.ollama4j.tools;
 
 import java.util.Map;
 
+@SuppressWarnings("unused")
 public class ToolFunctionCallSpec {
     private String name;
     private Map<String, Object> arguments;

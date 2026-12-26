@@ -11,6 +11,7 @@ package io.github.ollama4j.tools;
 import io.github.ollama4j.exceptions.ToolNotFoundException;
 import java.util.*;
 
+@SuppressWarnings("UnusedReturnValue")
 public class ToolRegistry {
     private final List<Tool> tools = new ArrayList<>();
 

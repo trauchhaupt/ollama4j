@@ -3,6 +3,7 @@ package io.github.ollama4j.agent;
 import io.github.ollama4j.tools.ToolFunction;
 import io.github.ollama4j.tools.ToolSpec;
 
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 public class AgentToolSpec extends ToolSpec {
     /**
      * Fully qualified class name of the tool's {@link ToolFunction} implementation

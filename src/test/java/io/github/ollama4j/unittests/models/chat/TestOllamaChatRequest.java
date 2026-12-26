@@ -56,7 +56,7 @@ class TestOllamaChatRequest {
 
         assertEquals("model", request.getModel());
         assertEquals(1, request.getMessages().size());
-        assertEquals("content", request.getMessages().get(0).getResponse());
+        assertEquals("content", request.getMessages().getFirst().getResponse());
         assertEquals("template", request.getTemplate());
         assertTrue(request.isStream());
         assertEquals("5m", request.getKeepAlive());
@@ -115,6 +115,6 @@ class TestOllamaChatRequest {
         request2.setModel("other");
         assertNotEquals(request1, request2);
 
-        assertNotEquals(request1, new Object());
+        assertNotEquals(new Object(), request1);
     }
 }

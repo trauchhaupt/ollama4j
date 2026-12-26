@@ -17,6 +17,7 @@ import java.util.List;
 /**
  * Defines the possible Chat Message roles.
  */
+@SuppressWarnings("unused")
 public class OllamaChatMessageRole {
     public static final OllamaChatMessageRole SYSTEM = new OllamaChatMessageRole("system");
     public static final OllamaChatMessageRole USER = new OllamaChatMessageRole("user");

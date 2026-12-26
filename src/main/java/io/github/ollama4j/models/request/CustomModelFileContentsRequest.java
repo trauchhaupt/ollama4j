@@ -11,7 +11,7 @@ package io.github.ollama4j.models.request;
 import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
 
-@SuppressWarnings("SpellCheckingInspection")
+@SuppressWarnings("unused")
 public class CustomModelFileContentsRequest {
     private String name;
     private String modelfile;
