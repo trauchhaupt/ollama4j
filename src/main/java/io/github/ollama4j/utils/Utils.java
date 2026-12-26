@@ -5,12 +5,13 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import tools.jackson.databind.ObjectMapper;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -19,20 +20,17 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class Utils {
-    private Utils() {}
-
-    private static final Logger LOG = LoggerFactory.getLogger(Utils.class);
-
+    private static final Logger LOG = LogManager.getLogger(Utils.class);
     private static ObjectMapper objectMapper;
+
+    private Utils() {
+    }
 
     public static ObjectMapper getObjectMapper() {
         if (objectMapper == null) {
             objectMapper = new ObjectMapper();
-            objectMapper.registerModule(new JavaTimeModule());
         }
         return objectMapper;
     }
@@ -81,7 +79,7 @@ public class Utils {
         return new File(Objects.requireNonNull(classLoader.getResource(fileName)).getFile());
     }
 
-    public static String toJSON(Object object) throws JsonProcessingException {
+    public static String toJSON(Object object) {
         return Utils.getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(object);
     }
 }

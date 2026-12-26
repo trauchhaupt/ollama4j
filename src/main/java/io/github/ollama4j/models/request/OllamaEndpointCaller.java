@@ -5,19 +5,18 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.request;
 
 import io.github.ollama4j.utils.Constants;
+
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.time.Duration;
-import lombok.Getter;
 
 /**
  * Abstract helper class to call the ollama api server.
  */
-@Getter
 public abstract class OllamaEndpointCaller {
 
     private final String host;
@@ -59,5 +58,17 @@ public abstract class OllamaEndpointCaller {
      */
     protected boolean isAuthCredentialsSet() {
         return this.auth != null;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public Auth getAuth() {
+        return auth;
+    }
+
+    public long getRequestTimeoutSeconds() {
+        return requestTimeoutSeconds;
     }
 }

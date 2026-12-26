@@ -5,25 +5,19 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.response;
-
-import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
+
 import java.util.List;
 import java.util.Map;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
+import static io.github.ollama4j.utils.Utils.getObjectMapper;
+
 @SuppressWarnings("unused")
-@Data
-@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaStructuredResult {
     private String response;
@@ -49,13 +43,144 @@ public class OllamaStructuredResult {
         this.httpStatusCode = httpStatusCode;
     }
 
+    public String getResponse() {
+        return response;
+    }
+
+    public OllamaStructuredResult setResponse(String response) {
+        this.response = response;
+        return this;
+    }
+
+    public String getThinking() {
+        return thinking;
+    }
+
+    public OllamaStructuredResult setThinking(String thinking) {
+        this.thinking = thinking;
+        return this;
+    }
+
+    public int getHttpStatusCode() {
+        return httpStatusCode;
+    }
+
+    public OllamaStructuredResult setHttpStatusCode(int httpStatusCode) {
+        this.httpStatusCode = httpStatusCode;
+        return this;
+    }
+
+    public long getResponseTime() {
+        return responseTime;
+    }
+
+    public OllamaStructuredResult setResponseTime(long responseTime) {
+        this.responseTime = responseTime;
+        return this;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public OllamaStructuredResult setModel(String model) {
+        this.model = model;
+        return this;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public OllamaStructuredResult setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
+    public boolean isDone() {
+        return done;
+    }
+
+    public OllamaStructuredResult setDone(boolean done) {
+        this.done = done;
+        return this;
+    }
+
+    public String getDoneReason() {
+        return doneReason;
+    }
+
+    public OllamaStructuredResult setDoneReason(String doneReason) {
+        this.doneReason = doneReason;
+        return this;
+    }
+
+    public List<Integer> getContext() {
+        return context;
+    }
+
+    public OllamaStructuredResult setContext(List<Integer> context) {
+        this.context = context;
+        return this;
+    }
+
+    public Long getTotalDuration() {
+        return totalDuration;
+    }
+
+    public OllamaStructuredResult setTotalDuration(Long totalDuration) {
+        this.totalDuration = totalDuration;
+        return this;
+    }
+
+    public Long getLoadDuration() {
+        return loadDuration;
+    }
+
+    public OllamaStructuredResult setLoadDuration(Long loadDuration) {
+        this.loadDuration = loadDuration;
+        return this;
+    }
+
+    public Integer getPromptEvalCount() {
+        return promptEvalCount;
+    }
+
+    public OllamaStructuredResult setPromptEvalCount(Integer promptEvalCount) {
+        this.promptEvalCount = promptEvalCount;
+        return this;
+    }
+
+    public Long getPromptEvalDuration() {
+        return promptEvalDuration;
+    }
+
+    public OllamaStructuredResult setPromptEvalDuration(Long promptEvalDuration) {
+        this.promptEvalDuration = promptEvalDuration;
+        return this;
+    }
+
+    public Integer getEvalCount() {
+        return evalCount;
+    }
+
+    public OllamaStructuredResult setEvalCount(Integer evalCount) {
+        this.evalCount = evalCount;
+        return this;
+    }
+
+    public Long getEvalDuration() {
+        return evalDuration;
+    }
+
+    public OllamaStructuredResult setEvalDuration(Long evalDuration) {
+        this.evalDuration = evalDuration;
+        return this;
+    }
+
     @Override
     public String toString() {
-        try {
-            return getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(this);
     }
 
     /**
@@ -64,12 +189,9 @@ public class OllamaStructuredResult {
      * @return Map - structured response
      */
     public Map<String, Object> getStructuredResponse() {
-        try {
-            return getObjectMapper()
-                    .readValue(this.getResponse(), new TypeReference<Map<String, Object>>() {});
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return getObjectMapper()
+                .readValue(this.getResponse(), new TypeReference<Map<String, Object>>() {
+                });
     }
 
     /**
@@ -81,10 +203,6 @@ public class OllamaStructuredResult {
      * @throws RuntimeException if there is an error mapping the response
      */
     public <T> T getStructuredResponse(Class<T> clazz) {
-        try {
-            return getObjectMapper().readValue(this.getResponse(), clazz);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return getObjectMapper().readValue(this.getResponse(), clazz);
     }
 }

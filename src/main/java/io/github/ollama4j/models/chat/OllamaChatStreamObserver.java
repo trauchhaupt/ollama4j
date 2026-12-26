@@ -5,20 +5,38 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.chat;
 
 import io.github.ollama4j.models.generate.OllamaGenerateTokenHandler;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class OllamaChatStreamObserver implements OllamaChatTokenHandler {
     private OllamaGenerateTokenHandler thinkingStreamHandler;
     private OllamaGenerateTokenHandler responseStreamHandler;
+
+    public OllamaChatStreamObserver() {
+    }
+
+    public OllamaChatStreamObserver(OllamaGenerateTokenHandler thinkingStreamHandler, OllamaGenerateTokenHandler responseStreamHandler) {
+    }
+
+    public OllamaGenerateTokenHandler getThinkingStreamHandler() {
+        return thinkingStreamHandler;
+    }
+
+    public OllamaChatStreamObserver setThinkingStreamHandler(OllamaGenerateTokenHandler thinkingStreamHandler) {
+        this.thinkingStreamHandler = thinkingStreamHandler;
+        return this;
+    }
+
+    public OllamaGenerateTokenHandler getResponseStreamHandler() {
+        return responseStreamHandler;
+    }
+
+    public OllamaChatStreamObserver setResponseStreamHandler(OllamaGenerateTokenHandler responseStreamHandler) {
+        this.responseStreamHandler = responseStreamHandler;
+        return this;
+    }
 
     @Override
     public void accept(OllamaChatResponseModel token) {

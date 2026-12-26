@@ -5,18 +5,20 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.request;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class ThinkModeSerializer extends JsonSerializer<ThinkMode> {
+public class ThinkModeSerializer extends ValueSerializer<ThinkMode> {
+
     @Override
-    public void serialize(ThinkMode value, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
+    public void serialize(ThinkMode value,
+                          JsonGenerator gen,
+                          SerializationContext ctxt) throws JacksonException {
         if (value == null) {
             gen.writeBoolean(false);
             return;
@@ -26,5 +28,6 @@ public class ThinkModeSerializer extends JsonSerializer<ThinkMode> {
         } else {
             gen.writeString(value.getValue().toString());
         }
+
     }
 }

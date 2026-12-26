@@ -5,24 +5,20 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.chat;
 
-import static io.github.ollama4j.utils.Utils.getObjectMapper;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.List;
-import lombok.Getter;
+
+import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
 /**
  * Specific chat-API result that contains the chat history sent to the model and appends the answer as {@link OllamaChatResult} given by the
  * {@link OllamaChatMessageRole#ASSISTANT} role.
  */
-@Getter
 public class OllamaChatResult {
 
     private final List<OllamaChatMessage> chatHistory;
-
     private final OllamaChatResponseModel responseModel;
 
     public OllamaChatResult(
@@ -38,10 +34,15 @@ public class OllamaChatResult {
 
     @Override
     public String toString() {
-        try {
-            return getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return getObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(this);
+
+    }
+
+    public List<OllamaChatMessage> getChatHistory() {
+        return chatHistory;
+    }
+
+    public OllamaChatResponseModel getResponseModel() {
+        return responseModel;
     }
 }

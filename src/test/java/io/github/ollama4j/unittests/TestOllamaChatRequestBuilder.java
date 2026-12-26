@@ -22,7 +22,7 @@ class TestOllamaChatRequestBuilder {
         OllamaChatRequest builder =
                 OllamaChatRequest.builder()
                         .withModel("my-model")
-                        .withThinking(ThinkMode.ENABLED)
+                        .setThink(ThinkMode.ENABLED)
                         .withMessage(OllamaChatMessageRole.USER, "first");
 
         OllamaChatRequest beforeReset = builder.build();

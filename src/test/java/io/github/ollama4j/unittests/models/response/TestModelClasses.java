@@ -5,19 +5,20 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.unittests.models.response;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ollama4j.models.response.ListModelsResponse;
 import io.github.ollama4j.models.response.Model;
 import io.github.ollama4j.models.response.ModelDetail;
 import io.github.ollama4j.models.response.ModelMeta;
 import io.github.ollama4j.utils.Utils;
-import java.time.OffsetDateTime;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.OffsetDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class TestModelClasses {
 
@@ -27,14 +28,14 @@ class TestModelClasses {
         model.setName("test-model:latest");
         model.setModifiedAt(OffsetDateTime.now());
         model.setSize(1000L);
-        model.setCapabilities(new String[] {"completion", "chat"});
+        model.setCapabilities(new String[]{"completion", "chat"});
 
         assertEquals("test-model:latest", model.getName());
         assertNotNull(model.getModifiedAt());
         assertEquals(1000L, model.getSize());
         assertEquals("test-model", model.getModelName());
         assertEquals("latest", model.getModelVersion());
-        assertArrayEquals(new String[] {"completion", "chat"}, model.getCapabilities());
+        assertArrayEquals(new String[]{"completion", "chat"}, model.getCapabilities());
     }
 
     @Test
@@ -67,27 +68,27 @@ class TestModelClasses {
     void testModelWithCapabilitiesDeserialization() throws Exception {
         String json =
                 """
-                {
-                  "models" : [ {
-                    "name" : "tinyllama:latest",
-                    "model" : "tinyllama:latest",
-                    "modified_at" : "2026-06-10T22:47:32.360004068Z",
-                    "size" : 637700138,
-                    "digest" : "2644915ede352ea7bdfaff0bfac0be74c719d5d5202acb63a6fb095b52f394a4",
-                    "details" : {
-                      "parent_model" : "",
-                      "format" : "gguf",
-                      "family" : "llama",
-                      "families" : [ "llama" ],
-                      "parameter_size" : "1B",
-                      "quantization_level" : "Q4_0",
-                      "context_length" : 2048,
-                      "embedding_length" : 2048
-                    },
-                    "capabilities" : [ "completion" ]
-                  } ]
-                }\
-                """;
+                        {
+                          "models" : [ {
+                            "name" : "tinyllama:latest",
+                            "model" : "tinyllama:latest",
+                            "modified_at" : "2026-06-10T22:47:32.360004068Z",
+                            "size" : 637700138,
+                            "digest" : "2644915ede352ea7bdfaff0bfac0be74c719d5d5202acb63a6fb095b52f394a4",
+                            "details" : {
+                              "parent_model" : "",
+                              "format" : "gguf",
+                              "family" : "llama",
+                              "families" : [ "llama" ],
+                              "parameter_size" : "1B",
+                              "quantization_level" : "Q4_0",
+                              "context_length" : 2048,
+                              "embedding_length" : 2048
+                            },
+                            "capabilities" : [ "completion" ]
+                          } ]
+                        }\
+                        """;
 
         ObjectMapper mapper = Utils.getObjectMapper();
         ListModelsResponse response = mapper.readValue(json, ListModelsResponse.class);

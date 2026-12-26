@@ -5,14 +5,11 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ollama4j.exceptions.OllamaException;
 import io.github.ollama4j.exceptions.RoleNotFoundException;
-import io.github.ollama4j.metrics.MetricsRecorder;
 import io.github.ollama4j.models.chat.*;
 import io.github.ollama4j.models.embed.OllamaEmbedRequest;
 import io.github.ollama4j.models.embed.OllamaEmbedResult;
@@ -23,11 +20,19 @@ import io.github.ollama4j.models.generate.OllamaGenerateTokenHandler;
 import io.github.ollama4j.models.ps.ModelProcessesResult;
 import io.github.ollama4j.models.request.*;
 import io.github.ollama4j.models.response.*;
-import io.github.ollama4j.tools.*;
+import io.github.ollama4j.tools.Tool;
+import io.github.ollama4j.tools.ToolFunction;
+import io.github.ollama4j.tools.ToolRegistry;
 import io.github.ollama4j.utils.Constants;
 import io.github.ollama4j.utils.Utils;
-import io.modelcontextprotocol.client.transport.StdioClientTransport;
-import java.io.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
@@ -37,12 +42,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * The main API class for interacting with the Ollama server.
@@ -50,30 +49,22 @@ import org.slf4j.LoggerFactory;
  * <p>This class provides methods for model management, chat, embeddings, tool registration, and
  * more.
  */
-@SuppressWarnings({"DuplicatedCode", "resource", "SpellCheckingInspection"})
+@SuppressWarnings({"DuplicatedCode", "resource", "SpellCheckingInspection", "unused", "UnusedReturnValue"})
 public class Ollama {
 
-    private static final Logger LOG = LoggerFactory.getLogger(Ollama.class);
+    private static final Logger LOG = LogManager.getLogger(Ollama.class);
     private static final String KEY_MODEL = "model";
 
     private final String host;
-    private Auth auth;
-
     private final ToolRegistry toolRegistry = new ToolRegistry();
-
+    private Auth auth;
     /**
      * The request timeout in seconds for API calls.
      *
      * <p>Default is 10 seconds. This value determines how long the client will wait for a response
      * from the Ollama server before timing out.
      */
-    @Setter private long requestTimeoutSeconds = 10;
-
-    /** The read timeout in seconds for image URLs. */
-    @Setter private int imageURLReadTimeoutSeconds = 10;
-
-    /** The connect timeout in seconds for image URLs. */
-    @Setter private int imageURLConnectTimeoutSeconds = 10;
+    private long requestTimeoutSeconds = 10;
 
     /**
      * The maximum number of retries for tool calls during chat interactions.
@@ -82,7 +73,7 @@ public class Ollama {
      * round of the same chat. Calls to tools not yet used in the chat are not counted, so a model
      * may use as many different tools as it needs. Default is 3.
      */
-    @Setter private int maxChatToolCallRetries = 3;
+    private int maxChatToolCallRetries = 3;
 
     /**
      * The number of retries to attempt when pulling a model from the Ollama server.
@@ -92,24 +83,19 @@ public class Ollama {
      *
      * <p>Default is 0 (no retries).
      */
-    @Setter
     @SuppressWarnings({"FieldMayBeFinal", "FieldCanBeLocal"})
     private int numberOfRetriesForModelPull = 0;
 
-    /**
-     * Enable or disable Prometheus metrics collection.
-     *
-     * <p>When enabled, the API will collect and expose metrics for request counts, durations, model
-     * usage, and other operational statistics. Default is false.
-     */
-    @Setter private boolean metricsEnabled = false;
 
     /**
      * The listener for model pull/creation progress.
      */
-    @Setter private ModelPullListener modelPullListener;
+    private ModelPullListener modelPullListener;
 
-    /** Instantiates the Ollama API with the default Ollama host: {@code http://localhost:11434} */
+
+    /**
+     * Instantiates the Ollama API with the default Ollama host: {@code http://localhost:11434}
+     */
     public Ollama() {
         this.host = "http://localhost:11434";
     }
@@ -126,6 +112,27 @@ public class Ollama {
             this.host = host;
         }
         LOG.info("Ollama4j client initialized. Connected to Ollama server at: {}", this.host);
+    }
+
+    public Ollama setRequestTimeoutSeconds(long requestTimeoutSeconds) {
+        this.requestTimeoutSeconds = requestTimeoutSeconds;
+        return this;
+    }
+
+
+    public Ollama setMaxChatToolCallRetries(int maxChatToolCallRetries) {
+        this.maxChatToolCallRetries = maxChatToolCallRetries;
+        return this;
+    }
+
+    public Ollama setNumberOfRetriesForModelPull(int numberOfRetriesForModelPull) {
+        this.numberOfRetriesForModelPull = numberOfRetriesForModelPull;
+        return this;
+    }
+
+    public Ollama setModelPullListener(ModelPullListener modelPullListener) {
+        this.modelPullListener = modelPullListener;
+        return this;
     }
 
     /**
@@ -148,64 +155,14 @@ public class Ollama {
     }
 
     /**
-     * Checks the reachability of the Ollama server.
-     *
-     * @return true if the server is reachable, false otherwise
-     * @throws OllamaException if the ping fails
-     */
-    public boolean ping() throws OllamaException {
-        long startTime = System.currentTimeMillis();
-        String url = "/api/tags";
-        int statusCode = -1;
-        Object out = null;
-        try {
-            HttpClient httpClient = HttpClient.newHttpClient();
-            HttpRequest httpRequest;
-            HttpResponse<String> response;
-            httpRequest =
-                    getRequestBuilderDefault(new URI(this.host + url))
-                            .header(
-                                    Constants.HttpConstants.HEADER_KEY_ACCEPT,
-                                    Constants.HttpConstants.APPLICATION_JSON)
-                            .header(
-                                    Constants.HttpConstants.HEADER_KEY_CONTENT_TYPE,
-                                    Constants.HttpConstants.APPLICATION_JSON)
-                            .GET()
-                            .build();
-            response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
-            statusCode = response.statusCode();
-            return statusCode == 200;
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new OllamaException("Ping interrupted", ie);
-        } catch (Exception e) {
-            throw new OllamaException("Ping failed", e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
-        }
-    }
-
-    /**
      * Provides a list of running models and details about each model currently loaded into memory.
      *
      * @return ModelsProcessResult containing details about the running models
      * @throws OllamaException if the response indicates an error status
      */
     public ModelProcessesResult ps() throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/ps";
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             HttpClient httpClient = HttpClient.newHttpClient();
@@ -225,19 +182,6 @@ public class Ollama {
             throw new OllamaException("ps interrupted", ie);
         } catch (Exception e) {
             throw new OllamaException("ps failed", e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -264,9 +208,8 @@ public class Ollama {
      * @throws OllamaException if the response indicates an error status
      */
     public List<Model> listModels() throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/tags";
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             HttpClient httpClient = HttpClient.newHttpClient();
@@ -296,28 +239,15 @@ public class Ollama {
             throw new OllamaException("listModels interrupted", ie);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
     /**
      * Handles retry backoff for pullModel.
      *
-     * @param modelName the name of the model being pulled
-     * @param currentRetry the current retry attempt (zero-based)
-     * @param maxRetries the maximum number of retries allowed
+     * @param modelName       the name of the model being pulled
+     * @param currentRetry    the current retry attempt (zero-based)
+     * @param maxRetries      the maximum number of retries allowed
      * @param baseDelayMillis the base delay in milliseconds for exponential backoff
      * @throws InterruptedException if the thread is interrupted during sleep
      */
@@ -351,13 +281,12 @@ public class Ollama {
      * Internal method to pull a model from the Ollama server.
      *
      * @param modelName the name of the model to pull
-     * @param listener the listener for progress updates
+     * @param listener  the listener for progress updates
      * @throws OllamaException if the pull fails
      */
     private void doPullModel(String modelName, ModelPullListener listener) throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/pull";
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             String jsonData = new ModelRequest(modelName).toString();
@@ -380,8 +309,8 @@ public class Ollama {
             boolean success = false; // Flag to check the pull success.
 
             try (BufferedReader reader =
-                    new BufferedReader(
-                            new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
+                         new BufferedReader(
+                                 new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
                     ModelPullResponse modelPullResponse =
@@ -403,19 +332,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted during model pull.", ie);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -424,8 +340,8 @@ public class Ollama {
      * response indicates a successful pull.
      *
      * @param modelPullResponse the response from the model pull
-     * @param modelName the name of the model
-     * @param listener the listener for progress updates
+     * @param modelName         the name of the model
+     * @param listener          the listener for progress updates
      * @return true if the pull was successful, false otherwise
      * @throws OllamaException if the response contains an error
      */
@@ -465,8 +381,7 @@ public class Ollama {
      */
     public String getVersion() throws OllamaException {
         String url = "/api/version";
-        long startTime = System.currentTimeMillis();
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             HttpClient httpClient = HttpClient.newHttpClient();
@@ -496,19 +411,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", ie);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -529,7 +431,7 @@ public class Ollama {
      * progress.
      *
      * @param modelName the name/tag of the model to be pulled. Ex: llama3:latest
-     * @param listener the listener for progress updates
+     * @param listener  the listener for progress updates
      * @throws OllamaException if the response indicates an error status
      */
     public void pullModel(String modelName, ModelPullListener listener) throws OllamaException {
@@ -577,9 +479,8 @@ public class Ollama {
      * @throws OllamaException if the response indicates an error status
      */
     public ModelDetail getModelDetails(String modelName) throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/show";
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             String jsonData = new ModelRequest(modelName).toString();
@@ -608,19 +509,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", ie);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -639,14 +527,13 @@ public class Ollama {
      * Creates a custom model and notifies the listener of progress.
      *
      * @param customModelRequest custom model spec
-     * @param listener the listener for progress updates
+     * @param listener           the listener for progress updates
      * @throws OllamaException if the response indicates an error status
      */
     public void createModel(CustomModelRequest customModelRequest, ModelPullListener listener)
             throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/create";
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             String jsonData = customModelRequest.toString();
@@ -673,8 +560,8 @@ public class Ollama {
                 throw new OllamaException(statusCode + " - " + errorBody);
             }
             try (BufferedReader reader =
-                    new BufferedReader(
-                            new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
+                         new BufferedReader(
+                                 new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
                 String line;
                 StringBuilder lines = new StringBuilder();
                 while ((line = reader.readLine()) != null) {
@@ -700,32 +587,18 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
     /**
      * Deletes a model from the Ollama server.
      *
-     * @param modelName the name of the model to be deleted
+     * @param modelName          the name of the model to be deleted
      * @param ignoreIfNotPresent ignore errors if the specified model is not present on the Ollama
-     *     server
+     *                           server
      * @throws OllamaException if the response indicates an error status
      */
     public void deleteModel(String modelName, boolean ignoreIfNotPresent) throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/delete";
         int statusCode = -1;
         Object out = null;
@@ -763,19 +636,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(statusCode + " - " + out, e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -789,7 +649,6 @@ public class Ollama {
      * @throws OllamaException if the response indicates an error status
      */
     public void unloadModel(String modelName) throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = OllamaGenerateEndpointCaller.ENDPOINT;
         int statusCode = -1;
         Object out = null;
@@ -835,19 +694,6 @@ public class Ollama {
         } catch (Exception e) {
             LOG.debug("Unload failed: {} - {}", statusCode, out);
             throw new OllamaException(statusCode + " - " + out, e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -859,9 +705,8 @@ public class Ollama {
      * @throws OllamaException if the response indicates an error status
      */
     public OllamaEmbedResult embed(OllamaEmbedRequest modelRequest) throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = "/api/embed";
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             String jsonData = Utils.getObjectMapper().writeValueAsString(modelRequest);
@@ -887,19 +732,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            "",
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -907,7 +739,7 @@ public class Ollama {
      * Generates a response from a model using the specified parameters and stream observer. If {@code
      * streamObserver} is provided, streaming is enabled; otherwise, a synchronous call is made.
      *
-     * @param request the generation request
+     * @param request        the generation request
      * @param streamObserver the stream observer for streaming responses, or null for synchronous
      * @return the result of the generation
      * @throws OllamaException if the request fails
@@ -949,9 +781,8 @@ public class Ollama {
      */
     public OllamaImageResult generateImage(OllamaGenerateImageRequest request)
             throws OllamaException {
-        long startTime = System.currentTimeMillis();
         String url = OllamaGenerateEndpointCaller.ENDPOINT;
-        int statusCode = -1;
+        int statusCode;
         Object out = null;
         try {
             String jsonData = Utils.getObjectMapper().writeValueAsString(request);
@@ -999,19 +830,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url,
-                            request.getModel(),
-                            false,
-                            ThinkMode.DISABLED,
-                            false,
-                            null,
-                            null,
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -1050,11 +868,11 @@ public class Ollama {
         // Merge request's tools and globally registered tools into a new list to avoid
         // mutating the
         // original request
-        List<Tools.Tool> allTools = new ArrayList<>();
+        List<Tool> allTools = new ArrayList<>();
         if (request.getTools() != null) {
             allTools.addAll(request.getTools());
         }
-        List<Tools.Tool> registeredTools = this.getRegisteredTools();
+        List<Tool> registeredTools = this.getRegisteredTools();
         if (registeredTools != null) {
             allTools.addAll(registeredTools);
         }
@@ -1083,16 +901,17 @@ public class Ollama {
     /**
      * Generates a response from a model asynchronously, returning a streamer for results.
      *
-     * @param model the model name
+     * @param model  the model name
      * @param prompt the prompt to send
-     * @param raw whether to use raw mode
-     * @param think whether to use "think" mode
+     * @param raw    whether to use raw mode
+     * @param think  whether to use "think" mode
      * @return an OllamaAsyncResultStreamer for streaming results
      * @throws OllamaException if the request fails
      */
-    public OllamaAsyncResultStreamer generateAsync(
-            String model, String prompt, boolean raw, ThinkMode think) throws OllamaException {
-        long startTime = System.currentTimeMillis();
+    public OllamaAsyncResultStreamer generateAsync(String model,
+                                                   String prompt,
+                                                   boolean raw,
+                                                   ThinkMode think) throws OllamaException {
         String url = OllamaGenerateEndpointCaller.ENDPOINT;
         int statusCode = -1;
         try {
@@ -1109,10 +928,6 @@ public class Ollama {
             return ollamaAsyncResultStreamer;
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            url, model, raw, think, true, null, null, startTime, statusCode, null));
         }
     }
 
@@ -1122,9 +937,9 @@ public class Ollama {
      *
      * <p>Note: the OllamaChatRequestModel#getStream() property is not implemented.
      *
-     * @param request request object to be sent to the server
+     * @param request      request object to be sent to the server
      * @param tokenHandler callback handler to handle the last token from stream (caution: the
-     *     previous tokens from stream will not be concatenated)
+     *                     previous tokens from stream will not be concatenated)
      * @return {@link OllamaChatResult}
      * @throws OllamaException if the response indicates an error status
      */
@@ -1200,7 +1015,7 @@ public class Ollama {
 
     private void invokeMatchingTool(
             OllamaChatRequest request, OllamaChatToolCalls toolCall, String toolName) {
-        for (Tools.Tool t : request.getTools()) {
+        for (Tool t : request.getTools()) {
             if (!t.getToolSpec().getName().equals(toolName)) {
                 continue;
             }
@@ -1222,13 +1037,7 @@ public class Ollama {
                     .add(
                             new OllamaChatMessage(
                                     OllamaChatMessageRole.TOOL,
-                                    "[TOOL_RESULTS] "
-                                            + toolName
-                                            + "("
-                                            + argumentKeys
-                                            + "): "
-                                            + res
-                                            + " [/TOOL_RESULTS]"));
+                                    "[TOOL_RESULTS] " + toolName + "(" + argumentKeys + "): " + res + " [/TOOL_RESULTS]"));
         }
     }
 
@@ -1237,7 +1046,7 @@ public class Ollama {
      *
      * @param tool the tool to register. Contains the tool's specification and function.
      */
-    public void registerTool(Tools.Tool tool) {
+    public void registerTool(Tool tool) {
         toolRegistry.addTool(tool);
         LOG.debug("Registered tool: {}", tool.getToolSpec().getName());
     }
@@ -1245,14 +1054,14 @@ public class Ollama {
     /**
      * Registers multiple tools in the tool registry.
      *
-     * @param tools a list of {@link Tools.Tool} objects to register. Each tool contains its
-     *     specification and function.
+     * @param tools a list of {@link Tool} objects to register. Each tool contains its
+     *              specification and function.
      */
-    public void registerTools(List<Tools.Tool> tools) {
+    public void registerTools(List<Tool> tools) {
         toolRegistry.addTools(tools);
     }
 
-    public List<Tools.Tool> getRegisteredTools() {
+    public List<Tool> getRegisteredTools() {
         return toolRegistry.getRegisteredTools();
     }
 
@@ -1271,7 +1080,7 @@ public class Ollama {
      * and recursively registers annotated tools from all the providers specified in the annotation.
      *
      * @throws OllamaException if the caller's class is not annotated with {@link io.github.ollama4j.tools.annotations.OllamaToolService}
-     *     or if reflection-based instantiation or invocation fails
+     *                         or if reflection-based instantiation or invocation fails
      */
     public void registerAnnotatedTools() throws OllamaException {
         AnnotationToolRegistrar.registerAnnotatedTools(toolRegistry);
@@ -1321,10 +1130,6 @@ public class Ollama {
         return OllamaChatMessageRole.getRole(roleName);
     }
 
-    public void loadMCPToolsFromJson(String mcpConfigJsonFilePath) throws IOException {
-        McpToolSupport.loadMCPToolsFromJson(
-                mcpConfigJsonFilePath, toolRegistry, requestTimeoutSeconds);
-    }
 
     // technical private methods //
 
@@ -1333,11 +1138,11 @@ public class Ollama {
      * the Ollama API. If a stream handler is provided, the request will be streamed; otherwise, a
      * regular synchronous request will be made.
      *
-     * @param ollamaRequestModel the request model containing necessary parameters for the Ollama API
-     *     request
+     * @param ollamaRequestModel    the request model containing necessary parameters for the Ollama API
+     *                              request
      * @param thinkingStreamHandler the stream handler for "thinking" tokens, or null if not used
      * @param responseStreamHandler the stream handler to process streaming responses, or null for
-     *     non-streaming requests
+     *                              non-streaming requests
      * @return the result of the Ollama API request
      * @throws OllamaException if the request fails due to an issue with the Ollama API
      */
@@ -1346,7 +1151,6 @@ public class Ollama {
             OllamaGenerateTokenHandler thinkingStreamHandler,
             OllamaGenerateTokenHandler responseStreamHandler)
             throws OllamaException {
-        long startTime = System.currentTimeMillis();
         int statusCode = -1;
         Object out = null;
         try {
@@ -1369,19 +1173,6 @@ public class Ollama {
             throw new OllamaException("Thread was interrupted", e);
         } catch (Exception e) {
             throw new OllamaException(e.getMessage(), e);
-        } finally {
-            MetricsRecorder.recordMetrics(
-                    new MetricsRecorder.MetricsEvent(
-                            OllamaGenerateEndpointCaller.ENDPOINT,
-                            ollamaRequestModel.getModel(),
-                            ollamaRequestModel.isRaw(),
-                            ollamaRequestModel.getThink(),
-                            ollamaRequestModel.isStream(),
-                            ollamaRequestModel.getOptions(),
-                            ollamaRequestModel.getFormat(),
-                            startTime,
-                            statusCode,
-                            out));
         }
     }
 
@@ -1413,47 +1204,4 @@ public class Ollama {
         return auth != null;
     }
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class OllamaMCPTool {
-        private String mcpServerName;
-        private List<MCPToolInfo> toolInfos;
-        private StdioClientTransport transport;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class MCPToolInfo {
-        private String toolName;
-        private String toolDescription;
-    }
-
-    public static class MCPToolConfig {
-        @JsonProperty("command")
-        public String command;
-
-        @JsonProperty("args")
-        public List<String> args;
-    }
-
-    public static class MCPToolsConfig {
-        @JsonProperty("mcpServers")
-        public Map<String, MCPToolConfig> mcpServers;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class OllamaMCPToolMatchResponse {
-        @JsonProperty("mcpServerName")
-        public String mcpServerName;
-
-        @JsonProperty("toolName")
-        public String toolName;
-
-        @JsonProperty("arguments")
-        public Map<String, Object> arguments;
-    }
 }

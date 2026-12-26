@@ -5,60 +5,58 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.unittests.jackson;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import io.github.ollama4j.tools.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.JsonNode;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import io.github.ollama4j.tools.Tools;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-class TestToolSerialization extends AbstractSerializationTest<Tools.Tool> {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
-    private static Tools.Tool tool(Map<String, Tools.Property> properties) {
-        return Tools.Tool.builder()
-                .toolSpec(
-                        Tools.ToolSpec.builder()
-                                .name("add_tags")
-                                .description("Add tags to a note")
-                                .parameters(Tools.Parameters.of(properties))
-                                .build())
-                .build();
+class TestToolSerialization extends AbstractSerializationTest<Tool> {
+
+    private static Tool tool(Map<String, Property> properties) {
+        return new Tool().setToolSpec(
+                new ToolSpec()
+                        .setName("add_tags")
+                        .setDescription("Add tags to a note")
+                        .setParameters(Parameters.of(properties))
+        );
     }
 
-    private JsonNode sentProperties(Tools.Tool tool) throws Exception {
+    private JsonNode sentProperties(Tool tool) {
         return mapper.readTree(serialize(tool)).at("/function/parameters/properties");
     }
 
     @Test
-    void testItemsAreSerialized() throws Exception {
-        Tools.Tool tool =
+    void testItemsAreSerialized() {
+        Tool tool =
                 tool(
                         Map.of(
                                 "tags",
-                                Tools.Property.builder()
-                                        .type("array")
-                                        .description("Tags to add")
-                                        .items(Map.of("type", "string"))
-                                        .build(),
+                                new Property()
+                                        .setType("array")
+                                        .setDescription("Tags to add")
+                                        .setItems(Map.of("type", "string")),
                                 "matrix",
-                                Tools.Property.builder()
-                                        .type("array")
-                                        .description("Rows of numbers")
-                                        .items(
+                                new Property()
+                                        .setType("array")
+                                        .setDescription("Rows of numbers")
+                                        .setItems(
                                                 Map.of(
                                                         "type",
                                                         "array",
                                                         "items",
                                                         Map.of("type", "integer")))
-                                        .build()));
+                        ));
 
         JsonNode properties = sentProperties(tool);
 
@@ -66,19 +64,20 @@ class TestToolSerialization extends AbstractSerializationTest<Tools.Tool> {
         assertEquals(
                 mapper.readTree("{\"type\":\"array\",\"items\":{\"type\":\"integer\"}}"),
                 properties.at("/matrix/items"));
-        assertEqualsAfterUnmarshalling(deserialize(serialize(tool), Tools.Tool.class), tool);
+        String jsonOfTool = serialize(tool);
+        Tool deserializedJson = deserialize(jsonOfTool, Tool.class);
+        assertEqualsAfterUnmarshalling(deserializedJson, tool);
     }
 
     @Test
-    void testItemsAreLeftOutWhenNotSet() throws Exception {
-        Tools.Tool tool =
+    void testItemsAreLeftOutWhenNotSet() {
+        Tool tool =
                 tool(
                         Map.of(
                                 "note",
-                                Tools.Property.builder()
-                                        .type("string")
-                                        .description("The note")
-                                        .build()));
+                                new Property()
+                                        .setType("string")
+                                        .setDescription("The note")));
 
         assertEquals(
                 mapper.readTree("{\"note\":{\"type\":\"string\",\"description\":\"The note\"}}"),
@@ -86,21 +85,19 @@ class TestToolSerialization extends AbstractSerializationTest<Tools.Tool> {
     }
 
     @Test
-    void testParametersToStringIncludesItems() throws Exception {
-        Tools.Parameters parameters =
-                Tools.Parameters.of(
+    void testParametersToStringIncludesItems() {
+        Parameters parameters =
+                Parameters.of(
                         Map.of(
                                 "tags",
-                                Tools.Property.builder()
-                                        .type("array")
-                                        .description("Tags to add")
-                                        .items(Map.of("type", "string"))
-                                        .build(),
+                                new Property()
+                                        .setType("array")
+                                        .setDescription("Tags to add")
+                                        .setItems(Map.of("type", "string")),
                                 "note",
-                                Tools.Property.builder()
-                                        .type("string")
-                                        .description("The note")
-                                        .build()));
+                                new Property()
+                                        .setType("string")
+                                        .setDescription("The note")));
 
         JsonNode properties = mapper.readTree(parameters.toString()).get("properties");
 
@@ -114,29 +111,29 @@ class TestToolSerialization extends AbstractSerializationTest<Tools.Tool> {
         Files.writeString(
                 file,
                 """
-                [{
-                    "type": "function",
-                    "function": {
-                        "name": "add_tags",
-                        "description": "Add tags to a note",
-                        "parameters": {
-                            "properties": {
-                                "tags": {
-                                    "type": "array",
-                                    "description": "Tags to add",
-                                    "items": {"type": "string"}
+                        [{
+                            "type": "function",
+                            "function": {
+                                "name": "add_tags",
+                                "description": "Add tags to a note",
+                                "parameters": {
+                                    "properties": {
+                                        "tags": {
+                                            "type": "array",
+                                            "description": "Tags to add",
+                                            "items": {"type": "string"}
+                                        }
+                                    },
+                                    "required": ["tags"]
                                 }
-                            },
-                            "required": ["tags"]
-                        }
-                    }
-                }]
-                """);
+                            }
+                        }]
+                        """);
 
-        List<Tools.Tool> tools = Tools.fromJSONFile(file.toString(), Map.of());
+        List<Tool> tools = Tools.fromJSONFile(file.toString(), Map.of());
 
         assertEquals(
                 Map.of("type", "string"),
-                tools.get(0).getToolSpec().getParameters().getProperties().get("tags").getItems());
+                tools.getFirst().getToolSpec().getParameters().getProperties().get("tags").getItems());
     }
 }

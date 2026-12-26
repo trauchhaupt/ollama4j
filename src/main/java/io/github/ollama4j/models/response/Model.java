@@ -5,17 +5,15 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.github.ollama4j.utils.Utils;
-import java.time.OffsetDateTime;
-import lombok.Data;
 
-@Data
+import java.time.OffsetDateTime;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Model {
 
@@ -57,14 +55,82 @@ public class Model {
         return name.split(":")[1];
     }
 
+    public Model setName(String name) {
+        this.name = name;
+        return this;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getModelIdentifier() {
+        return modelIdentifier;
+    }
+
+    public OffsetDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
+    public OffsetDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public String getDigest() {
+        return digest;
+    }
+
+    public long getSize() {
+        return size;
+    }
+
+    public ModelMeta getModelMeta() {
+        return modelMeta;
+    }
+
+    public String[] getCapabilities() {
+        return capabilities;
+    }
+
+    public Model setModelIdentifier(String modelIdentifier) {
+        this.modelIdentifier = modelIdentifier;
+        return this;
+    }
+
+    public Model setModifiedAt(OffsetDateTime modifiedAt) {
+        this.modifiedAt = modifiedAt;
+        return this;
+    }
+
+    public Model setExpiresAt(OffsetDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+        return this;
+    }
+
+    public Model setDigest(String digest) {
+        this.digest = digest;
+        return this;
+    }
+
+    public Model setSize(long size) {
+        this.size = size;
+        return this;
+    }
+
+    public Model setModelMeta(ModelMeta modelMeta) {
+        this.modelMeta = modelMeta;
+        return this;
+    }
+
+    public Model setCapabilities(String[] capabilities) {
+        this.capabilities = capabilities;
+        return this;
+    }
+
     @Override
     public String toString() {
-        try {
-            return Utils.getObjectMapper()
-                    .writerWithDefaultPrettyPrinter()
-                    .writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return Utils.getObjectMapper()
+                .writerWithDefaultPrettyPrinter()
+                .writeValueAsString(this);
     }
 }

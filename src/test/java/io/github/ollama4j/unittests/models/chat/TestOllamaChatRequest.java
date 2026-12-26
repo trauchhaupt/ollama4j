@@ -5,15 +5,16 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.unittests.models.chat;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.ollama4j.models.chat.OllamaChatMessageRole;
 import io.github.ollama4j.models.chat.OllamaChatRequest;
 import io.github.ollama4j.models.request.ThinkMode;
 import io.github.ollama4j.utils.Options;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,8 +22,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class TestOllamaChatRequest {
 
@@ -44,13 +45,13 @@ class TestOllamaChatRequest {
                 OllamaChatRequest.builder()
                         .withModel("model")
                         .withMessage(OllamaChatMessageRole.USER, "content")
-                        .withTemplate("template")
-                        .withStreaming()
-                        .withKeepAlive("5m")
-                        .withThinking(ThinkMode.ENABLED)
-                        .withUseTools(true)
-                        .withGetJsonResponse()
-                        .withOptions(Options.builder().optionsMap(Collections.emptyMap()).build())
+                        .setTemplate("template")
+                        .setKeepAlive("5m")
+                        .setThink(ThinkMode.ENABLED)
+                        .setStream(true)
+                        .setUseTools(true)
+                        .setGetJsonResponse()
+                        .withOptions(new Options().setOptions(Collections.emptyMap()))
                         .build();
 
         assertEquals("model", request.getModel());
@@ -68,14 +69,14 @@ class TestOllamaChatRequest {
     void testWithFormat() {
         OllamaChatRequest request = new OllamaChatRequest();
         Map<String, Object> format = Map.of("type", "object");
-        request.withFormat(format);
+        request.setFormat(format);
         assertEquals(format, request.getFormat());
     }
 
     @Test
     void testWithMessageVariants(@TempDir File tempDir) throws IOException {
         File imageFile = new File(tempDir, "image.png");
-        Files.write(imageFile.toPath(), new byte[] {1, 2, 3});
+        Files.write(imageFile.toPath(), new byte[]{1, 2, 3});
         List<File> images = new ArrayList<>();
         images.add(imageFile);
 

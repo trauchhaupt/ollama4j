@@ -12,10 +12,10 @@ import io.github.ollama4j.exceptions.ToolNotFoundException;
 import java.util.*;
 
 public class ToolRegistry {
-    private final List<Tools.Tool> tools = new ArrayList<>();
+    private final List<Tool> tools = new ArrayList<>();
 
     public ToolFunction getToolFunction(String name) throws ToolNotFoundException {
-        for (Tools.Tool tool : tools) {
+        for (Tool tool : tools) {
             if (tool.getToolSpec().getName().equals(name)) {
                 return tool.getToolFunction();
             }
@@ -23,7 +23,7 @@ public class ToolRegistry {
         throw new ToolNotFoundException(String.format("Tool '%s' not found.", name));
     }
 
-    public void addTool(Tools.Tool tool) {
+    public void addTool(Tool tool) {
         try {
             getToolFunction(tool.getToolSpec().getName());
         } catch (ToolNotFoundException e) {
@@ -35,13 +35,13 @@ public class ToolRegistry {
         }
     }
 
-    public void addTools(List<Tools.Tool> tools) {
-        for (Tools.Tool tool : tools) {
+    public void addTools(List<Tool> tools) {
+        for (Tool tool : tools) {
             addTool(tool);
         }
     }
 
-    public List<Tools.Tool> getRegisteredTools() {
+    public List<Tool> getRegisteredTools() {
         return tools;
     }
 

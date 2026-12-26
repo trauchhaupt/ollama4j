@@ -20,8 +20,7 @@ class TestOllamaChatMessage {
 
     @Test
     void testToStringProducesJson() {
-        OllamaChatMessage msg =
-                new OllamaChatMessage(OllamaChatMessageRole.USER, "hello", null, null, null);
+        OllamaChatMessage msg = new OllamaChatMessage(OllamaChatMessageRole.USER, "hello", null, null, null);
         String json = msg.toString();
         JSONObject obj = new JSONObject(json);
         assertEquals("user", obj.getString("role"));

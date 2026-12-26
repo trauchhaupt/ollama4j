@@ -5,15 +5,17 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.generate;
 
 import io.github.ollama4j.models.request.OllamaCommonRequest;
 import io.github.ollama4j.models.request.ThinkMode;
 import io.github.ollama4j.models.request.ThinkModeSerializer;
-import io.github.ollama4j.tools.Tools;
+import io.github.ollama4j.tools.Tool;
 import io.github.ollama4j.utils.OllamaRequestBody;
 import io.github.ollama4j.utils.Options;
+import tools.jackson.databind.annotation.JsonSerialize;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,11 +23,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import lombok.Getter;
-import lombok.Setter;
 
-@Getter
-@Setter
 public class OllamaGenerateRequest extends OllamaCommonRequest implements OllamaRequestBody {
 
     private String prompt;
@@ -35,13 +33,14 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
     private List<Integer> context;
     private boolean raw;
 
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = ThinkModeSerializer.class)
+    @JsonSerialize(using = ThinkModeSerializer.class)
     private ThinkMode think;
 
     private boolean useTools;
-    private List<Tools.Tool> tools;
+    private List<Tool> tools;
 
-    public OllamaGenerateRequest() {}
+    public OllamaGenerateRequest() {
+    }
 
     public OllamaGenerateRequest(String model, String prompt) {
         this.model = model;
@@ -70,7 +69,7 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
         return this;
     }
 
-    public OllamaGenerateRequest withTools(List<Tools.Tool> tools) {
+    public OllamaGenerateRequest withTools(List<Tool> tools) {
         this.setTools(tools);
         return this;
     }
@@ -150,6 +149,87 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
         return this;
     }
 
+    public String getPrompt() {
+        return prompt;
+    }
+
+    public OllamaGenerateRequest setPrompt(String prompt) {
+        this.prompt = prompt;
+        return this;
+    }
+
+    public String getSuffix() {
+        return suffix;
+    }
+
+    public OllamaGenerateRequest setSuffix(String suffix) {
+        this.suffix = suffix;
+        return this;
+    }
+
+    public List<String> getImages() {
+        return images;
+    }
+
+    public OllamaGenerateRequest setImages(List<String> images) {
+        this.images = images;
+        return this;
+    }
+
+    public String getSystem() {
+        return system;
+    }
+
+    public OllamaGenerateRequest setSystem(String system) {
+        this.system = system;
+        return this;
+    }
+
+    public List<Integer> getContext() {
+        return context;
+    }
+
+    public OllamaGenerateRequest setContext(List<Integer> context) {
+        this.context = context;
+        return this;
+    }
+
+    public boolean isRaw() {
+        return raw;
+    }
+
+    public OllamaGenerateRequest setRaw(boolean raw) {
+        this.raw = raw;
+        return this;
+    }
+
+    public ThinkMode getThink() {
+        return think;
+    }
+
+    public OllamaGenerateRequest setThink(ThinkMode think) {
+        this.think = think;
+        return this;
+    }
+
+    public boolean isUseTools() {
+        return useTools;
+    }
+
+    public OllamaGenerateRequest setUseTools(boolean useTools) {
+        this.useTools = useTools;
+        return this;
+    }
+
+    public List<Tool> getTools() {
+        return tools;
+    }
+
+    public OllamaGenerateRequest setTools(List<Tool> tools) {
+        this.tools = tools;
+        return this;
+    }
+
     public OllamaGenerateRequest build() {
         return this;
     }
@@ -161,4 +241,6 @@ public class OllamaGenerateRequest extends OllamaCommonRequest implements Ollama
         }
         return this.toString().equals(o.toString());
     }
+
+
 }

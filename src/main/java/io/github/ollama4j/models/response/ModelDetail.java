@@ -5,17 +5,16 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.github.ollama4j.utils.Utils;
-import java.util.Map;
-import lombok.Data;
 
-@Data
+import java.util.Map;
+import java.util.Objects;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ModelDetail {
     private String license;
@@ -37,14 +36,95 @@ public class ModelDetail {
     @JsonProperty("model_info")
     private Map<String, Object> modelInfo;
 
+    public String getLicense() {
+        return license;
+    }
+
+    public ModelDetail setLicense(String license) {
+        this.license = license;
+        return this;
+    }
+
+    public String getModelFile() {
+        return modelFile;
+    }
+
+    public ModelDetail setModelFile(String modelFile) {
+        this.modelFile = modelFile;
+        return this;
+    }
+
+    public String getParameters() {
+        return parameters;
+    }
+
+    public ModelDetail setParameters(String parameters) {
+        this.parameters = parameters;
+        return this;
+    }
+
+    public String getTemplate() {
+        return template;
+    }
+
+    public ModelDetail setTemplate(String template) {
+        this.template = template;
+        return this;
+    }
+
+    public String getSystem() {
+        return system;
+    }
+
+    public ModelDetail setSystem(String system) {
+        this.system = system;
+        return this;
+    }
+
+    public ModelMeta getDetails() {
+        return details;
+    }
+
+    public ModelDetail setDetails(ModelMeta details) {
+        this.details = details;
+        return this;
+    }
+
+    public String[] getCapabilities() {
+        return capabilities;
+    }
+
+    public ModelDetail setCapabilities(String[] capabilities) {
+        this.capabilities = capabilities;
+        return this;
+    }
+
+    public Map<String, Object> getModelInfo() {
+        return modelInfo;
+    }
+
+    public ModelDetail setModelInfo(Map<String, Object> modelInfo) {
+        this.modelInfo = modelInfo;
+        return this;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass())
+            return false;
+        ModelDetail that = (ModelDetail) o;
+        return Objects.equals(toString(), that.toString());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(toString());
+    }
+
     @Override
     public String toString() {
-        try {
-            return Utils.getObjectMapper()
-                    .writerWithDefaultPrettyPrinter()
-                    .writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return Utils.getObjectMapper()
+                .writerWithDefaultPrettyPrinter()
+                .writeValueAsString(this);
     }
 }

@@ -5,24 +5,28 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.utils;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class BooleanToJsonFormatFlagSerializer extends JsonSerializer<Boolean> {
+public class BooleanToJsonFormatFlagSerializer extends ValueSerializer<Boolean> {
 
     @Override
-    public void serialize(Boolean value, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
-        gen.writeString("json");
+    public boolean isEmpty(SerializationContext ctxt, Boolean value) {
+        return value == null || !value;
     }
 
     @Override
-    public boolean isEmpty(SerializerProvider provider, Boolean value) {
-        return !value;
+    public void serialize(Boolean value,
+                          JsonGenerator gen,
+                          SerializationContext ctxt) throws JacksonException {
+        if (value != null && value) {
+            gen.writeString("json");
+        }
+
     }
 }

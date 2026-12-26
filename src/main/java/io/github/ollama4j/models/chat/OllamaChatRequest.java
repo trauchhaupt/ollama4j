@@ -5,39 +5,36 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.chat;
 
 import io.github.ollama4j.models.request.OllamaCommonRequest;
 import io.github.ollama4j.models.request.ThinkMode;
 import io.github.ollama4j.models.request.ThinkModeSerializer;
-import io.github.ollama4j.tools.Tools;
+import io.github.ollama4j.tools.Tool;
 import io.github.ollama4j.utils.OllamaRequestBody;
 import io.github.ollama4j.utils.Options;
+import tools.jackson.databind.annotation.JsonSerialize;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import lombok.Getter;
-import lombok.Setter;
 
 /**
  * Defines a Request to use against the ollama /api/chat endpoint.
  *
  * @see <a href=
- *     "https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Generate
- *     Chat Completion</a>
+ * "https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Generate
+ * Chat Completion</a>
  */
-@Getter
-@Setter
-public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequestBody {
+public class OllamaChatRequest extends OllamaCommonRequest<OllamaChatRequest> implements OllamaRequestBody {
 
     private List<OllamaChatMessage> messages = new ArrayList<>();
+    private List<Tool> tools = new ArrayList<>();
 
-    private List<Tools.Tool> tools = new ArrayList<>();
-
-    @com.fasterxml.jackson.databind.annotation.JsonSerialize(using = ThinkModeSerializer.class)
+    @JsonSerialize(using = ThinkModeSerializer.class)
     private ThinkMode think;
 
     /**
@@ -51,13 +48,42 @@ public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequ
      */
     private boolean useTools = true;
 
-    public OllamaChatRequest() {}
+    public OllamaChatRequest() {
+        super();
+    }
 
     public OllamaChatRequest(String model, ThinkMode think, List<OllamaChatMessage> messages) {
+        super();
         this.model = model;
         this.messages = messages;
         this.think = think;
     }
+
+    public OllamaChatRequest(String model,
+                             Object format,
+                             Map<String, Object> options,
+                             String template,
+                             boolean stream,
+                             String keepAlive,
+                             List<OllamaChatMessage> messages,
+                             List<Tool> tools,
+                             ThinkMode think,
+                             boolean useTools) {
+        super(model, format, options, template, stream, keepAlive);
+        this.messages = messages;
+        this.tools = tools;
+        this.think = think;
+        this.useTools = useTools;
+
+    }
+
+    public static OllamaChatRequest builder() {
+        OllamaChatRequest req = new OllamaChatRequest();
+        req.setMessages(new ArrayList<>());
+        return req;
+    }
+
+    // --- Builder-like fluent API methods ---
 
     @Override
     public boolean equals(Object o) {
@@ -65,14 +91,6 @@ public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequ
             return false;
         }
         return this.toString().equals(o.toString());
-    }
-
-    // --- Builder-like fluent API methods ---
-
-    public static OllamaChatRequest builder() {
-        OllamaChatRequest req = new OllamaChatRequest();
-        req.setMessages(new ArrayList<>());
-        return req;
     }
 
     public OllamaChatRequest withModel(String model) {
@@ -129,43 +147,45 @@ public class OllamaChatRequest extends OllamaCommonRequest implements OllamaRequ
         return this;
     }
 
-    public OllamaChatRequest withGetJsonResponse() {
+    public OllamaChatRequest setGetJsonResponse() {
         this.setFormat("json");
         return this;
     }
 
-    public OllamaChatRequest withFormat(Map<String, Object> format) {
-        this.setFormat(format);
+
+    public List<OllamaChatMessage> getMessages() {
+        return messages;
+    }
+
+    public OllamaChatRequest setMessages(List<OllamaChatMessage> messages) {
+        this.messages = messages;
         return this;
     }
 
-    public OllamaChatRequest withTemplate(String template) {
-        this.setTemplate(template);
+    public List<Tool> getTools() {
+        return tools;
+    }
+
+    public OllamaChatRequest setTools(List<Tool> tools) {
+        this.tools = tools;
         return this;
     }
 
-    public OllamaChatRequest withStreaming() {
-        this.setStream(true);
+    public ThinkMode getThink() {
+        return think;
+    }
+
+    public OllamaChatRequest setThink(ThinkMode think) {
+        this.think = think;
         return this;
     }
 
-    public OllamaChatRequest withKeepAlive(String keepAlive) {
-        this.setKeepAlive(keepAlive);
-        return this;
+    public boolean isUseTools() {
+        return useTools;
     }
 
-    public OllamaChatRequest withThinking(ThinkMode think) {
-        this.setThink(think);
-        return this;
-    }
-
-    public OllamaChatRequest withUseTools(boolean useTools) {
-        this.setUseTools(useTools);
-        return this;
-    }
-
-    public OllamaChatRequest withTools(List<Tools.Tool> tools) {
-        this.setTools(tools);
+    public OllamaChatRequest setUseTools(boolean useTools) {
+        this.useTools = useTools;
         return this;
     }
 

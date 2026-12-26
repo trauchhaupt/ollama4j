@@ -5,16 +5,13 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.github.ollama4j.utils.Utils;
-import lombok.Data;
 
-@Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ModelMeta {
     @JsonProperty("format")
@@ -32,14 +29,55 @@ public class ModelMeta {
     @JsonProperty("quantization_level")
     private String quantizationLevel;
 
+    public String getFormat() {
+        return format;
+    }
+
+    public ModelMeta setFormat(String format) {
+        this.format = format;
+        return this;
+    }
+
+    public String getFamily() {
+        return family;
+    }
+
+    public ModelMeta setFamily(String family) {
+        this.family = family;
+        return this;
+    }
+
+    public String[] getFamilies() {
+        return families;
+    }
+
+    public ModelMeta setFamilies(String[] families) {
+        this.families = families;
+        return this;
+    }
+
+    public String getParameterSize() {
+        return parameterSize;
+    }
+
+    public ModelMeta setParameterSize(String parameterSize) {
+        this.parameterSize = parameterSize;
+        return this;
+    }
+
+    public String getQuantizationLevel() {
+        return quantizationLevel;
+    }
+
+    public ModelMeta setQuantizationLevel(String quantizationLevel) {
+        this.quantizationLevel = quantizationLevel;
+        return this;
+    }
+
     @Override
     public String toString() {
-        try {
-            return Utils.getObjectMapper()
-                    .writerWithDefaultPrettyPrinter()
-                    .writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        return Utils.getObjectMapper()
+                .writerWithDefaultPrettyPrinter()
+                .writeValueAsString(this);
     }
 }

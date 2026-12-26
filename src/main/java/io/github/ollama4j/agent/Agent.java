@@ -5,18 +5,20 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.agent;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.github.ollama4j.Ollama;
 import io.github.ollama4j.exceptions.OllamaException;
 import io.github.ollama4j.impl.ConsoleOutputGenerateTokenHandler;
 import io.github.ollama4j.models.chat.*;
+import io.github.ollama4j.tools.Tool;
 import io.github.ollama4j.tools.ToolFunction;
-import io.github.ollama4j.tools.Tools;
+import io.github.ollama4j.tools.ToolSpec;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import tools.jackson.dataformat.yaml.YAMLMapper;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -25,9 +27,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import lombok.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * The {@code Agent} class represents an AI assistant capable of interacting with the Ollama API
@@ -45,41 +44,53 @@ import org.slf4j.LoggerFactory;
  * </ul>
  */
 public class Agent {
-    private static final Logger LOG = LoggerFactory.getLogger(Agent.class);
+    private static final Logger LOG = LogManager.getLogger(Agent.class);
 
-    /** The agent's display name */
+    /**
+     * The agent's display name
+     */
     private final String name;
 
-    /** List of supported tools for this agent */
-    private final List<Tools.Tool> tools;
+    /**
+     * List of supported tools for this agent
+     */
+    private final List<Tool> tools;
 
-    /** Ollama client instance for communication with the API */
+    /**
+     * Ollama client instance for communication with the API
+     */
     private final Ollama ollamaClient;
 
-    /** The model name used for chat completions */
+    /**
+     * The model name used for chat completions
+     */
     private final String model;
 
-    /** Persists chat message history across rounds */
+    /**
+     * Persists chat message history across rounds
+     */
     private final List<OllamaChatMessage> chatHistory;
 
-    /** Optional custom system prompt for the agent */
+    /**
+     * Optional custom system prompt for the agent
+     */
     private final String customPrompt;
 
     /**
      * Constructs a new Agent.
      *
-     * @param name The agent's given name.
+     * @param name         The agent's given name.
      * @param ollamaClient The Ollama API client instance to use.
-     * @param model The model name to use for chat completion.
+     * @param model        The model name to use for chat completion.
      * @param customPrompt A custom prompt to prepend to all conversations (may be null).
-     * @param tools List of available tools for function calling.
+     * @param tools        List of available tools for function calling.
      */
     public Agent(
             String name,
             Ollama ollamaClient,
             String model,
             String customPrompt,
-            List<Tools.Tool> tools) {
+            List<Tool> tools) {
         this.name = name;
         this.ollamaClient = ollamaClient;
         this.chatHistory = new ArrayList<>();
@@ -100,13 +111,13 @@ public class Agent {
      */
     public static Agent load(String yamlPathOrResource) {
         try (InputStream input = openYamlStream(yamlPathOrResource)) {
-            ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+            YAMLMapper mapper = new YAMLMapper();
             AgentSpec agentSpec = mapper.readValue(input, AgentSpec.class);
             List<AgentToolSpec> tools = agentSpec.getTools();
             for (AgentToolSpec tool : tools) {
                 resolveToolFunction(tool);
             }
-            List<Tools.Tool> agentTools = buildAgentTools(tools);
+            List<Tool> agentTools = buildAgentTools(tools);
             Ollama ollama = new Ollama(agentSpec.getHost());
             ollama.setRequestTimeoutSeconds(agentSpec.getRequestTimeoutSeconds());
             ollama.pullModel(agentSpec.getModel());
@@ -155,29 +166,36 @@ public class Agent {
         }
     }
 
-    private static List<Tools.Tool> buildAgentTools(List<AgentToolSpec> tools) {
-        List<Tools.Tool> agentTools = new ArrayList<>();
-        for (AgentToolSpec a : tools) {
-            Tools.Tool t = new Tools.Tool();
-            t.setToolFunction(a.getToolFunctionInstance());
-            Tools.ToolSpec ts = new Tools.ToolSpec();
-            ts.setName(a.getName());
-            ts.setDescription(a.getDescription());
-            ts.setParameters(a.getParameters());
-            t.setToolSpec(ts);
+    private static List<Tool> buildAgentTools(List<AgentToolSpec> tools) {
+        List<Tool> agentTools = new ArrayList<>();
+        for (AgentToolSpec agentToolSpec : tools) {
+            Tool t = new Tool();
+            t.setToolFunction(agentToolSpec.getToolFunctionInstance());
+            ToolSpec toolSpec = new ToolSpec();
+            toolSpec.setName(agentToolSpec.getName());
+            toolSpec.setDescription(agentToolSpec.getDescription());
+            toolSpec.setParameters(agentToolSpec.getParameters());
+            t.setToolSpec(toolSpec);
             agentTools.add(t);
         }
         return agentTools;
     }
 
+    private static String formatToolDescription(Tool tool) {
+        String description = tool.getToolSpec().getDescription();
+        return String.format(
+                "- %s: %s",
+                tool.getToolSpec().getName(), description != null ? description : "No description");
+    }
+
     /**
      * Conducts a conversational interaction with the agent.
      *
-     * @param userInput the user's question, instruction, or message for the agent.
+     * @param userInput        the user's question, instruction, or message for the agent.
      * @param chatTokenHandler an optional handler for receiving streaming token updates from the model as it generates a reply.
      *                         Can be {@code null} if streaming output is not needed.
      * @return Updated chat history, as a list of {@link OllamaChatMessage} objects representing the complete conversation so far.
-     *         This includes system, user, assistant, and any tool/function calls/results.
+     * This includes system, user, assistant, and any tool/function calls/results.
      * @throws OllamaException if an error occurs communicating with the Ollama API or running tools.
      */
     public List<OllamaChatMessage> interact(
@@ -187,10 +205,10 @@ public class Agent {
                 tools.isEmpty()
                         ? ""
                         : tools.stream()
-                                .map(Agent::formatToolDescription)
-                                .reduce((a, b) -> a + "\n" + b)
-                                .map(desc -> "\nYou have access to the following tools:\n" + desc)
-                                .orElse("");
+                        .map(Agent::formatToolDescription)
+                        .reduce((a, b) -> a + "\n" + b)
+                        .map(desc -> "\nYou have access to the following tools:\n" + desc)
+                        .orElse("");
 
         // Add system prompt if chatHistory is empty
         if (chatHistory.isEmpty()) {
@@ -207,26 +225,17 @@ public class Agent {
         // Add the user input as a message before sending request
         chatHistory.add(new OllamaChatMessage(OllamaChatMessageRole.USER, userInput));
 
-        OllamaChatRequest request =
-                OllamaChatRequest.builder()
-                        .withTools(tools)
-                        .withUseTools(true)
-                        .withModel(model)
-                        .withMessages(chatHistory)
-                        .build();
+        OllamaChatRequest request =new OllamaChatRequest()
+                        .setTools(tools)
+                        .setUseTools(true)
+                        .setMessages(chatHistory)
+                        .setModel(model);
         OllamaChatResult response = ollamaClient.chat(request, chatTokenHandler);
 
         chatHistory.clear();
         chatHistory.addAll(response.getChatHistory());
 
         return response.getChatHistory();
-    }
-
-    private static String formatToolDescription(Tools.Tool tool) {
-        String description = tool.getToolSpec().getDescription();
-        return String.format(
-                "- %s: %s",
-                tool.getToolSpec().getName(), description != null ? description : "No description");
     }
 
     /**
@@ -251,62 +260,7 @@ public class Agent {
         }
     }
 
-    /**
-     * Bean describing an agent as definable from YAML.
-     *
-     * <ul>
-     *   <li>{@code name}: Agent display name
-     *   <li>{@code description}: Freeform description
-     *   <li>{@code tools}: List of tools/functions to enable
-     *   <li>{@code host}: Target Ollama host address
-     *   <li>{@code model}: Name of Ollama model to use
-     *   <li>{@code customPrompt}: Agent's custom base prompt
-     *   <li>{@code requestTimeoutSeconds}: Timeout for requests
-     * </ul>
-     */
-    @Data
-    public static class AgentSpec {
-        private String name;
-        private String description;
-        private List<AgentToolSpec> tools;
-        private String host;
-        private String model;
-        private String customPrompt;
-        private int requestTimeoutSeconds = 120;
-    }
-
-    /**
-     * Subclass extension of {@link Tools.ToolSpec}, which allows associating a tool with a function
-     * implementation (via FQCN).
-     */
-    @Data
-    @Setter
-    @Getter
-    @EqualsAndHashCode(callSuper = false)
-    private static class AgentToolSpec extends Tools.ToolSpec {
-        /** Fully qualified class name of the tool's {@link ToolFunction} implementation */
-        private String toolFunctionFQCN = null;
-
-        /** Instance of the {@link ToolFunction} to invoke */
-        private ToolFunction toolFunctionInstance = null;
-    }
-
-    /** Bean for describing a tool function parameter for use in agent YAML definitions. */
-    @Data
     public class AgentToolParameter {
-        /** The parameter's type (e.g., string, number, etc.) */
-        private String type;
 
-        /** Description of the parameter */
-        private String description;
-
-        /** Whether this parameter is required */
-        private boolean required;
-
-        /**
-         * Enum values (if any) that this parameter may take; mapped from 'enum' in YAML/JSON
-         */
-        @JsonProperty("enum")
-        private List<String> enumValues;
     }
 }

@@ -5,17 +5,16 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.request;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import io.github.ollama4j.exceptions.OllamaException;
-import io.github.ollama4j.metrics.MetricsRecorder;
 import io.github.ollama4j.models.chat.*;
-import io.github.ollama4j.models.chat.OllamaChatTokenHandler;
 import io.github.ollama4j.models.response.OllamaErrorResponse;
 import io.github.ollama4j.utils.Utils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,16 +26,15 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-/** Specialization class for requests */
+/**
+ * Specialization class for requests
+ */
 @SuppressWarnings("resource")
 public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
 
-    private static final Logger LOG = LoggerFactory.getLogger(OllamaChatEndpointCaller.class);
     public static final String ENDPOINT = "/api/chat";
-
+    private static final Logger LOG = LogManager.getLogger(OllamaChatEndpointCaller.class);
     private OllamaChatTokenHandler tokenHandler;
 
     public OllamaChatEndpointCaller(String host, Auth auth, long requestTimeoutSeconds) {
@@ -44,47 +42,33 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
     }
 
     /**
-     * Parses streamed Response line from ollama chat. Using {@link
-     * com.fasterxml.jackson.databind.ObjectMapper#readValue(String, TypeReference)}
-     * should throw
-     * {@link IllegalArgumentException} in case of null line or {@link
-     * com.fasterxml.jackson.core.JsonParseException} in case the JSON Object cannot
-     * be parsed to a
-     * {@link OllamaChatResponseModel}. Thus, the ResponseModel should never be
-     * null.
-     *
      * @param line           streamed line of ollama stream response
      * @param responseBuffer Stringbuffer to add latest response message part to
      * @return TRUE, if ollama-Response has 'done' state
      */
     @Override
-    protected boolean parseResponseAndAddToBuffer(
-            String line, StringBuilder responseBuffer, StringBuilder thinkingBuffer) {
-        try {
-            OllamaChatResponseModel ollamaResponseModel =
-                    Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
-            // It seems that under heavy load Ollama responds with an empty chat message
-            // part in the
-            // streamed response.
-            // Thus, we null check the message and hope that the next streamed response has
-            // some
-            // message content again.
-            OllamaChatMessage message = ollamaResponseModel.getMessage();
-            if (message != null) {
-                if (message.getThinking() != null) {
-                    thinkingBuffer.append(message.getThinking());
-                } else {
-                    responseBuffer.append(message.getResponse());
-                }
-                if (tokenHandler != null) {
-                    tokenHandler.accept(ollamaResponseModel);
-                }
+    protected boolean parseResponseAndAddToBuffer(String line,
+                                                  StringBuilder responseBuffer,
+                                                  StringBuilder thinkingBuffer) {
+        OllamaChatResponseModel ollamaResponseModel = Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
+        // It seems that under heavy load Ollama responds with an empty chat message
+        // part in the
+        // streamed response.
+        // Thus, we null check the message and hope that the next streamed response has
+        // some
+        // message content again.
+        OllamaChatMessage message = ollamaResponseModel.getMessage();
+        if (message != null) {
+            if (message.getThinking() != null) {
+                thinkingBuffer.append(message.getThinking());
+            } else {
+                responseBuffer.append(message.getResponse());
             }
-            return ollamaResponseModel.isDone();
-        } catch (JsonProcessingException e) {
-            LOG.error("Error parsing the Ollama chat response!", e);
-            return true;
+            if (tokenHandler != null) {
+                tokenHandler.accept(ollamaResponseModel);
+            }
         }
+        return ollamaResponseModel.isDone();
     }
 
     public OllamaChatResult call(OllamaChatRequest body, OllamaChatTokenHandler tokenHandler)
@@ -95,7 +79,6 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
 
     public OllamaChatResult callSync(OllamaChatRequest body)
             throws OllamaException, IOException, InterruptedException {
-        long startTime = System.currentTimeMillis();
         HttpClient httpClient = HttpClient.newHttpClient();
         URI uri = URI.create(getHost() + ENDPOINT);
         HttpRequest.Builder requestBuilder =
@@ -113,15 +96,13 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
         List<OllamaChatToolCalls> wantedToolsForStream = new ArrayList<>();
 
         try (BufferedReader reader =
-                new BufferedReader(
-                        new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
+                     new BufferedReader(
+                             new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (!handleErrorStatus(statusCode, line, responseBuffer)) {
-                    boolean finished =
-                            parseResponseAndAddToBuffer(line, responseBuffer, thinkingBuffer);
-                    ollamaChatResponseModel =
-                            Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
+                    boolean finished = parseResponseAndAddToBuffer(line, responseBuffer, thinkingBuffer);
+                    ollamaChatResponseModel = Utils.getObjectMapper().readValue(line, OllamaChatResponseModel.class);
                     if (body.stream
                             && ollamaChatResponseModel.getMessage() != null
                             && ollamaChatResponseModel.getMessage().getToolCalls() != null) {
@@ -136,18 +117,6 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
                 }
             }
         }
-        MetricsRecorder.recordMetrics(
-                new MetricsRecorder.MetricsEvent(
-                        ENDPOINT,
-                        body.getModel(),
-                        false,
-                        body.getThink(),
-                        body.isStream(),
-                        body.getOptions(),
-                        body.getFormat(),
-                        startTime,
-                        statusCode,
-                        responseBuffer));
         if (statusCode != 200) {
             LOG.error("Status code: {}", statusCode);
             throw new OllamaException(responseBuffer.toString());
@@ -166,8 +135,7 @@ public class OllamaChatEndpointCaller extends OllamaEndpointCaller {
      * Returns true if
      * an error was handled, false otherwise.
      */
-    private boolean handleErrorStatus(int statusCode, String line, StringBuilder responseBuffer)
-            throws IOException {
+    private boolean handleErrorStatus(int statusCode, String line, StringBuilder responseBuffer) {
         switch (statusCode) {
             case 404:
                 LOG.warn("Status code: 404 (Not Found)");

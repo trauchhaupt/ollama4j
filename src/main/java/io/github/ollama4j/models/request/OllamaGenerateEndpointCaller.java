@@ -5,10 +5,9 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.request;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.github.ollama4j.exceptions.OllamaException;
 import io.github.ollama4j.models.generate.OllamaGenerateResponseModel;
 import io.github.ollama4j.models.generate.OllamaGenerateStreamObserver;
@@ -17,6 +16,9 @@ import io.github.ollama4j.models.response.OllamaErrorResponse;
 import io.github.ollama4j.models.response.OllamaResult;
 import io.github.ollama4j.utils.OllamaRequestBody;
 import io.github.ollama4j.utils.Utils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,15 +28,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("resource")
 public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
 
-    private static final Logger LOG = LoggerFactory.getLogger(OllamaGenerateEndpointCaller.class);
     public static final String ENDPOINT = "/api/generate";
-
+    private static final Logger LOG = LogManager.getLogger(OllamaGenerateEndpointCaller.class);
     private OllamaGenerateStreamObserver responseStreamObserver;
 
     public OllamaGenerateEndpointCaller(String host, Auth basicAuth, long requestTimeoutSeconds) {
@@ -44,23 +43,18 @@ public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
     @Override
     protected boolean parseResponseAndAddToBuffer(
             String line, StringBuilder responseBuffer, StringBuilder thinkingBuffer) {
-        try {
-            OllamaGenerateResponseModel ollamaResponseModel =
-                    Utils.getObjectMapper().readValue(line, OllamaGenerateResponseModel.class);
-            if (ollamaResponseModel.getResponse() != null) {
-                responseBuffer.append(ollamaResponseModel.getResponse());
-            }
-            if (ollamaResponseModel.getThinking() != null) {
-                thinkingBuffer.append(ollamaResponseModel.getThinking());
-            }
-            if (responseStreamObserver != null) {
-                responseStreamObserver.notify(ollamaResponseModel);
-            }
-            return ollamaResponseModel.isDone();
-        } catch (JsonProcessingException e) {
-            LOG.error("Error parsing the Ollama chat response!", e);
-            return true;
+        OllamaGenerateResponseModel ollamaResponseModel =
+                Utils.getObjectMapper().readValue(line, OllamaGenerateResponseModel.class);
+        if (ollamaResponseModel.getResponse() != null) {
+            responseBuffer.append(ollamaResponseModel.getResponse());
         }
+        if (ollamaResponseModel.getThinking() != null) {
+            thinkingBuffer.append(ollamaResponseModel.getThinking());
+        }
+        if (responseStreamObserver != null) {
+            responseStreamObserver.notify(ollamaResponseModel);
+        }
+        return ollamaResponseModel.isDone();
     }
 
     public OllamaResult call(
@@ -79,8 +73,8 @@ public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
      *
      * @param body POST body payload
      * @return result answer given by the assistant
-     * @throws OllamaException any response code than 200 has been returned
-     * @throws IOException in case the responseStream can not be read
+     * @throws OllamaException      any response code than 200 has been returned
+     * @throws IOException          in case the responseStream can not be read
      * @throws InterruptedException in case the server is not reachable or network issues happen
      */
     @SuppressWarnings("DuplicatedCode")
@@ -102,8 +96,8 @@ public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
         StringBuilder thinkingBuffer = new StringBuilder();
         OllamaGenerateResponseModel ollamaGenerateResponseModel = null;
         try (BufferedReader reader =
-                new BufferedReader(
-                        new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
+                     new BufferedReader(
+                             new InputStreamReader(responseBodyStream, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (statusCode >= 400) {
@@ -154,5 +148,9 @@ public class OllamaGenerateEndpointCaller extends OllamaEndpointCaller {
             LOG.debug("Model response: {}", ollamaResult);
             return ollamaResult;
         }
+    }
+
+    public OllamaGenerateStreamObserver getResponseStreamObserver() {
+        return responseStreamObserver;
     }
 }

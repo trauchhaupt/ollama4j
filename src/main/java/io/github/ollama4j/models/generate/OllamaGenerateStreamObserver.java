@@ -5,14 +5,12 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.generate;
 
 import java.util.ArrayList;
 import java.util.List;
-import lombok.Getter;
 
-@Getter
 public class OllamaGenerateStreamObserver {
     private final OllamaGenerateTokenHandler thinkingStreamHandler;
     private final OllamaGenerateTokenHandler responseStreamHandler;
@@ -24,6 +22,18 @@ public class OllamaGenerateStreamObserver {
             OllamaGenerateTokenHandler responseStreamHandler) {
         this.thinkingStreamHandler = thinkingStreamHandler;
         this.responseStreamHandler = responseStreamHandler;
+    }
+
+    public OllamaGenerateTokenHandler getThinkingStreamHandler() {
+        return thinkingStreamHandler;
+    }
+
+    public OllamaGenerateTokenHandler getResponseStreamHandler() {
+        return responseStreamHandler;
+    }
+
+    public List<OllamaGenerateResponseModel> getResponseParts() {
+        return responseParts;
     }
 
     public void notify(OllamaGenerateResponseModel currentResponsePart) {

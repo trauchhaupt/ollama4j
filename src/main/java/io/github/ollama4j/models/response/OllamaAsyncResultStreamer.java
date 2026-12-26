@@ -5,7 +5,7 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.response;
 
 import io.github.ollama4j.exceptions.OllamaException;
@@ -13,6 +13,7 @@ import io.github.ollama4j.models.generate.OllamaGenerateRequest;
 import io.github.ollama4j.models.generate.OllamaGenerateResponseModel;
 import io.github.ollama4j.utils.Constants;
 import io.github.ollama4j.utils.Utils;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,13 +23,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
 
-@Data
-@EqualsAndHashCode(callSuper = true)
 @SuppressWarnings("unused")
 public class OllamaAsyncResultStreamer extends Thread {
     private final HttpRequest.Builder requestBuilder;
@@ -43,20 +38,21 @@ public class OllamaAsyncResultStreamer extends Thread {
      * failure. If the request was a failure, the `getResponse()` method will return the error
      * message.
      */
-    @Getter private boolean succeeded;
 
-    @Setter private long requestTimeoutSeconds;
+    private boolean succeeded;
+
+    private long requestTimeoutSeconds;
 
     /**
      * -- GETTER -- Returns the HTTP response status code for the request that was made to Ollama
      * server.
      */
-    @Getter private int httpStatusCode;
+    private int httpStatusCode;
 
     /**
      * -- GETTER -- Returns the response time in milliseconds.
      */
-    @Getter private long responseTime = 0;
+    private long responseTime = 0;
 
     public OllamaAsyncResultStreamer(
             HttpRequest.Builder requestBuilder,
@@ -67,6 +63,23 @@ public class OllamaAsyncResultStreamer extends Thread {
         this.completeResponse = "";
         this.responseStream.add("");
         this.requestTimeoutSeconds = requestTimeoutSeconds;
+    }
+
+    public OllamaAsyncResultStreamer setRequestTimeoutSeconds(long requestTimeoutSeconds) {
+        this.requestTimeoutSeconds = requestTimeoutSeconds;
+        return this;
+    }
+
+    public int getHttpStatusCode() {
+        return httpStatusCode;
+    }
+
+    public long getResponseTime() {
+        return responseTime;
+    }
+
+    public boolean isSucceeded() {
+        return succeeded;
     }
 
     @Override
@@ -94,10 +107,10 @@ public class OllamaAsyncResultStreamer extends Thread {
             StringBuilder thinkingBuffer = new StringBuilder();
             StringBuilder responseBuffer = new StringBuilder();
             try (InputStream responseBodyStream = response.body();
-                    BufferedReader reader =
-                            new BufferedReader(
-                                    new InputStreamReader(
-                                            responseBodyStream, StandardCharsets.UTF_8))) {
+                 BufferedReader reader =
+                         new BufferedReader(
+                                 new InputStreamReader(
+                                         responseBodyStream, StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
                     processStreamLine(statusCode, line, thinkingBuffer, responseBuffer);

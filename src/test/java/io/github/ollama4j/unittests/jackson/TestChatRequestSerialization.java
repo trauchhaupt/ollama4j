@@ -5,22 +5,23 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.unittests.jackson;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.ollama4j.models.chat.OllamaChatMessageRole;
 import io.github.ollama4j.models.chat.OllamaChatRequest;
+import io.github.ollama4j.utils.Options;
 import io.github.ollama4j.utils.OptionsBuilder;
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatRequest> {
 
@@ -64,25 +65,28 @@ class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatR
 
     @Test
     void testRequestWithOptions() {
-        OptionsBuilder b = new OptionsBuilder();
+        Options tmpOptions = new OptionsBuilder()
+                .setMirostat(1)
+                .setTemperature(1L)
+                .setMirostatEta(1L)
+                .setMirostatTau(1L)
+                .setNumGpu(1)
+                .setSeed(1)
+                .setTopK(1)
+                .setTopP(1)
+                .setMinP(1)
+                .setCustomOption("cust_float", 1.0f)
+                .setCustomOption("cust_int", 1)
+                .setCustomOption("cust_str", "custom")
+                .build();
         OllamaChatRequest req =
                 builder.withMessage(OllamaChatMessageRole.USER, "Some prompt")
-                        .withOptions(b.setMirostat(1).build())
-                        .withOptions(b.setTemperature(1L).build())
-                        .withOptions(b.setMirostatEta(1L).build())
-                        .withOptions(b.setMirostatTau(1L).build())
-                        .withOptions(b.setNumGpu(1).build())
-                        .withOptions(b.setSeed(1).build())
-                        .withOptions(b.setTopK(1).build())
-                        .withOptions(b.setTopP(1).build())
-                        .withOptions(b.setMinP(1).build())
-                        .withOptions(b.setCustomOption("cust_float", 1.0f).build())
-                        .withOptions(b.setCustomOption("cust_int", 1).build())
-                        .withOptions(b.setCustomOption("cust_str", "custom").build())
+                        .withOptions(tmpOptions)
                         .build();
 
         String jsonRequest = serialize(req);
         OllamaChatRequest deserializeRequest = deserialize(jsonRequest, OllamaChatRequest.class);
+        assertEquals(req.toString(), deserializeRequest.toString());
         assertEqualsAfterUnmarshalling(deserializeRequest, req);
         assertEquals(1, deserializeRequest.getOptions().get("mirostat"));
         assertEquals(1.0, deserializeRequest.getOptions().get("temperature"));
@@ -100,21 +104,19 @@ class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatR
 
     @Test
     void testRequestWithInvalidCustomOption() {
-        OptionsBuilder b = new OptionsBuilder();
+
         assertThrowsExactly(
                 IllegalArgumentException.class,
-                () -> {
-                    builder.withMessage(OllamaChatMessageRole.USER, "Some prompt")
-                            .withOptions(b.setCustomOption("cust_obj", new Object()).build())
-                            .build();
-                });
+                () -> new OptionsBuilder()
+                        .setCustomOption("cust_obj", new Object())
+                        .build());
     }
 
     @Test
     void testWithJsonFormat() {
         OllamaChatRequest req =
                 builder.withMessage(OllamaChatMessageRole.USER, "Some prompt")
-                        .withGetJsonResponse()
+                        .setGetJsonResponse()
                         .build();
 
         String jsonRequest = serialize(req);
@@ -128,22 +130,15 @@ class TestChatRequestSerialization extends AbstractSerializationTest<OllamaChatR
 
     @Test
     void testWithTemplate() {
-        OllamaChatRequest req = builder.withTemplate("System Template").build();
+        OllamaChatRequest req = builder.setTemplate("System Template").build();
         String jsonRequest = serialize(req);
         assertEqualsAfterUnmarshalling(deserialize(jsonRequest, OllamaChatRequest.class), req);
     }
 
     @Test
-    void testWithStreaming() {
-        OllamaChatRequest req = builder.withStreaming().build();
-        String jsonRequest = serialize(req);
-        assertTrue(deserialize(jsonRequest, OllamaChatRequest.class).isStream());
-    }
-
-    @Test
     void testWithKeepAlive() {
         String expectedKeepAlive = "5m";
-        OllamaChatRequest req = builder.withKeepAlive(expectedKeepAlive).build();
+        OllamaChatRequest req = builder.setKeepAlive(expectedKeepAlive).build();
         String jsonRequest = serialize(req);
         assertEquals(
                 expectedKeepAlive,

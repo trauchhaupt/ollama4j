@@ -5,28 +5,28 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.tools;
 
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
 
 /**
  * Specification of a {@link ToolFunction} that provides the implementation via java reflection calling.
  */
-@Setter
-@Getter
-@AllArgsConstructor
 public class ReflectionalToolFunction implements ToolFunction {
 
     private Object functionHolder;
     private Method function;
     private LinkedHashMap<String, String> propertyDefinition;
+
+    public ReflectionalToolFunction(Object functionHolder, Method function, LinkedHashMap<String, String> propertyDefinition) {
+        this.functionHolder = functionHolder;
+        this.function = function;
+        this.propertyDefinition = propertyDefinition;
+    }
 
     @Override
     public Object apply(Map<String, Object> arguments) {
@@ -57,5 +57,32 @@ public class ReflectionalToolFunction implements ToolFunction {
             default:
                 return inputValueString;
         }
+    }
+
+    public Object getFunctionHolder() {
+        return functionHolder;
+    }
+
+    public ReflectionalToolFunction setFunctionHolder(Object functionHolder) {
+        this.functionHolder = functionHolder;
+        return this;
+    }
+
+    public Method getFunction() {
+        return function;
+    }
+
+    public ReflectionalToolFunction setFunction(Method function) {
+        this.function = function;
+        return this;
+    }
+
+    public LinkedHashMap<String, String> getPropertyDefinition() {
+        return propertyDefinition;
+    }
+
+    public ReflectionalToolFunction setPropertyDefinition(LinkedHashMap<String, String> propertyDefinition) {
+        this.propertyDefinition = propertyDefinition;
+        return this;
     }
 }

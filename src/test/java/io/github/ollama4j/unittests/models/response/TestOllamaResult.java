@@ -5,23 +5,18 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.unittests.models.response;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.ollama4j.models.response.OllamaResult;
 import io.github.ollama4j.models.response.OllamaStructuredResult;
-import java.util.Map;
-import lombok.Data;
 import org.junit.jupiter.api.Test;
 
-class TestOllamaResult {
+import java.util.Map;
 
-    @Data
-    static class TestPojo {
-        private String key;
-    }
+import static org.junit.jupiter.api.Assertions.*;
+
+class TestOllamaResult {
 
     @Test
     void testOllamaResultToString() {
@@ -87,5 +82,18 @@ class TestOllamaResult {
         OllamaStructuredResult result = new OllamaStructuredResult("invalid json", 100, 200);
         assertThrows(RuntimeException.class, result::getStructuredResponse);
         assertThrows(RuntimeException.class, () -> result.getStructuredResponse(TestPojo.class));
+    }
+
+    static class TestPojo {
+        private String key;
+
+        public String getKey() {
+            return key;
+        }
+
+        public TestPojo setKey(String key) {
+            this.key = key;
+            return this;
+        }
     }
 }

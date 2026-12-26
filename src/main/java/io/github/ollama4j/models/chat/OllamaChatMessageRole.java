@@ -5,36 +5,35 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.chat;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.github.ollama4j.exceptions.RoleNotFoundException;
+
 import java.util.ArrayList;
 import java.util.List;
-import lombok.Getter;
 
 /**
  * Defines the possible Chat Message roles.
  */
-@Getter
 public class OllamaChatMessageRole {
-    private static final List<OllamaChatMessageRole> roles = new ArrayList<>();
-
     public static final OllamaChatMessageRole SYSTEM = new OllamaChatMessageRole("system");
     public static final OllamaChatMessageRole USER = new OllamaChatMessageRole("user");
     public static final OllamaChatMessageRole ASSISTANT = new OllamaChatMessageRole("assistant");
     public static final OllamaChatMessageRole TOOL = new OllamaChatMessageRole("tool");
+    private static final List<OllamaChatMessageRole> roles = new ArrayList<>(List.of(SYSTEM, USER, ASSISTANT, TOOL));
+    @JsonValue
+    private final String roleName;
 
-    @JsonValue private final String roleName;
-
-    private OllamaChatMessageRole(String roleName) {
+    public OllamaChatMessageRole(String roleName) {
         this.roleName = roleName;
-        roles.add(this);
     }
 
     public static OllamaChatMessageRole newCustomRole(String roleName) {
-        return new OllamaChatMessageRole(roleName);
+        OllamaChatMessageRole ollamaChatMessageRole = new OllamaChatMessageRole(roleName);
+        roles.add(ollamaChatMessageRole);
+        return ollamaChatMessageRole;
     }
 
     public static List<OllamaChatMessageRole> getRoles() {
@@ -48,6 +47,10 @@ public class OllamaChatMessageRole {
             }
         }
         throw new RoleNotFoundException("Invalid role name: " + roleName);
+    }
+
+    public String getRoleName() {
+        return roleName;
     }
 
     @Override

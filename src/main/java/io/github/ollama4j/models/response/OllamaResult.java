@@ -5,28 +5,22 @@
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
  *
-*/
+ */
 package io.github.ollama4j.models.response;
 
-import static io.github.ollama4j.utils.Utils.getObjectMapper;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
+
+import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
 /**
  * The type Ollama result.
  */
-@Getter
-@Setter
 @SuppressWarnings("unused")
-@Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaResult {
     /**
@@ -70,29 +64,150 @@ public class OllamaResult {
 
     @Override
     public String toString() {
-        try {
-            Map<String, Object> responseMap = new HashMap<>();
-            responseMap.put("response", this.response);
-            responseMap.put("thinking", this.thinking);
-            responseMap.put("httpStatusCode", this.httpStatusCode);
-            responseMap.put("responseTime", this.responseTime);
-            responseMap.put("model", this.model);
-            responseMap.put("createdAt", this.createdAt);
-            responseMap.put("done", this.done);
-            responseMap.put("doneReason", this.doneReason);
-            responseMap.put("context", this.context);
-            responseMap.put("totalDuration", this.totalDuration);
-            responseMap.put("loadDuration", this.loadDuration);
-            responseMap.put("promptEvalCount", this.promptEvalCount);
-            responseMap.put("promptEvalDuration", this.promptEvalDuration);
-            responseMap.put("evalCount", this.evalCount);
-            responseMap.put("evalDuration", this.evalDuration);
-            return getObjectMapper()
-                    .writerWithDefaultPrettyPrinter()
-                    .writeValueAsString(responseMap);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        Map<String, Object> responseMap = new HashMap<>();
+        responseMap.put("response", this.response);
+        responseMap.put("thinking", this.thinking);
+        responseMap.put("httpStatusCode", this.httpStatusCode);
+        responseMap.put("responseTime", this.responseTime);
+        responseMap.put("model", this.model);
+        responseMap.put("createdAt", this.createdAt);
+        responseMap.put("done", this.done);
+        responseMap.put("doneReason", this.doneReason);
+        responseMap.put("context", this.context);
+        responseMap.put("totalDuration", this.totalDuration);
+        responseMap.put("loadDuration", this.loadDuration);
+        responseMap.put("promptEvalCount", this.promptEvalCount);
+        responseMap.put("promptEvalDuration", this.promptEvalDuration);
+        responseMap.put("evalCount", this.evalCount);
+        responseMap.put("evalDuration", this.evalDuration);
+        return getObjectMapper()
+                .writerWithDefaultPrettyPrinter()
+                .writeValueAsString(responseMap);
+    }
+
+    public String getResponse() {
+        return response;
+    }
+
+    public String getThinking() {
+        return thinking;
+    }
+
+    public int getHttpStatusCode() {
+        return httpStatusCode;
+    }
+
+    public OllamaResult setHttpStatusCode(int httpStatusCode) {
+        this.httpStatusCode = httpStatusCode;
+        return this;
+    }
+
+    public long getResponseTime() {
+        return responseTime;
+    }
+
+    public OllamaResult setResponseTime(long responseTime) {
+        this.responseTime = responseTime;
+        return this;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public OllamaResult setModel(String model) {
+        this.model = model;
+        return this;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public OllamaResult setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
+    public boolean isDone() {
+        return done;
+    }
+
+    public OllamaResult setDone(boolean done) {
+        this.done = done;
+        return this;
+    }
+
+    public String getDoneReason() {
+        return doneReason;
+    }
+
+    public OllamaResult setDoneReason(String doneReason) {
+        this.doneReason = doneReason;
+        return this;
+    }
+
+    public List<Integer> getContext() {
+        return context;
+    }
+
+    public OllamaResult setContext(List<Integer> context) {
+        this.context = context;
+        return this;
+    }
+
+    public Long getTotalDuration() {
+        return totalDuration;
+    }
+
+    public OllamaResult setTotalDuration(Long totalDuration) {
+        this.totalDuration = totalDuration;
+        return this;
+    }
+
+    public Long getLoadDuration() {
+        return loadDuration;
+    }
+
+    public OllamaResult setLoadDuration(Long loadDuration) {
+        this.loadDuration = loadDuration;
+        return this;
+    }
+
+    public Integer getPromptEvalCount() {
+        return promptEvalCount;
+    }
+
+    public OllamaResult setPromptEvalCount(Integer promptEvalCount) {
+        this.promptEvalCount = promptEvalCount;
+        return this;
+    }
+
+    public Long getPromptEvalDuration() {
+        return promptEvalDuration;
+    }
+
+    public OllamaResult setPromptEvalDuration(Long promptEvalDuration) {
+        this.promptEvalDuration = promptEvalDuration;
+        return this;
+    }
+
+    public Integer getEvalCount() {
+        return evalCount;
+    }
+
+    public OllamaResult setEvalCount(Integer evalCount) {
+        this.evalCount = evalCount;
+        return this;
+    }
+
+    public Long getEvalDuration() {
+        return evalDuration;
+    }
+
+    public OllamaResult setEvalDuration(Long evalDuration) {
+        this.evalDuration = evalDuration;
+        return this;
     }
 
     /**
@@ -107,19 +222,15 @@ public class OllamaResult {
             throw new IllegalArgumentException("Response is empty or null");
         }
 
-        try {
-            // Check if the response is a valid JSON
-            if ((!responseStr.trim().startsWith("{") && !responseStr.trim().startsWith("["))
-                    || (!responseStr.trim().endsWith("}") && !responseStr.trim().endsWith("]"))) {
-                throw new IllegalArgumentException("Response is not a valid JSON object");
-            }
-
-            return getObjectMapper()
-                    .readValue(responseStr, new TypeReference<Map<String, Object>>() {});
-        } catch (JsonProcessingException e) {
-            throw new IllegalArgumentException(
-                    "Failed to parse response as JSON: " + e.getMessage(), e);
+        // Check if the response is a valid JSON
+        if ((!responseStr.trim().startsWith("{") && !responseStr.trim().startsWith("["))
+                || (!responseStr.trim().endsWith("}") && !responseStr.trim().endsWith("]"))) {
+            throw new IllegalArgumentException("Response is not a valid JSON object");
         }
+
+        return getObjectMapper()
+                .readValue(responseStr, new TypeReference<>() {
+                });
     }
 
     /**
@@ -137,16 +248,11 @@ public class OllamaResult {
             throw new IllegalArgumentException("Response is empty or null");
         }
 
-        try {
-            // Check if the response is a valid JSON
-            if ((!responseStr.trim().startsWith("{") && !responseStr.trim().startsWith("["))
-                    || (!responseStr.trim().endsWith("}") && !responseStr.trim().endsWith("]"))) {
-                throw new IllegalArgumentException("Response is not a valid JSON object");
-            }
-            return getObjectMapper().readValue(responseStr, clazz);
-        } catch (JsonProcessingException e) {
-            throw new IllegalArgumentException(
-                    "Failed to parse response as JSON: " + e.getMessage(), e);
+        // Check if the response is a valid JSON
+        if ((!responseStr.trim().startsWith("{") && !responseStr.trim().startsWith("["))
+                || (!responseStr.trim().endsWith("}") && !responseStr.trim().endsWith("]"))) {
+            throw new IllegalArgumentException("Response is not a valid JSON object");
         }
+        return getObjectMapper().readValue(responseStr, clazz);
     }
 }

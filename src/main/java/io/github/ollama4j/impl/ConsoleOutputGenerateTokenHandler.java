@@ -9,12 +9,11 @@
 package io.github.ollama4j.impl;
 
 import io.github.ollama4j.models.generate.OllamaGenerateTokenHandler;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ConsoleOutputGenerateTokenHandler implements OllamaGenerateTokenHandler {
-    private static final Logger LOG =
-            LoggerFactory.getLogger(ConsoleOutputGenerateTokenHandler.class);
+    private static final Logger LOG = LogManager.getLogger(ConsoleOutputGenerateTokenHandler.class);
 
     @Override
     public void accept(String message) {
