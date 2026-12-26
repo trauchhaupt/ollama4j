@@ -1023,8 +1023,7 @@ public class Ollama {
             if (toolFunction == null) {
                 throw new IllegalStateException("Tool function not found: " + toolName);
             }
-            LOG.debug(
-                    "Invoking tool {} with arguments: {}",
+            LOG.debug("Invoking tool {} with arguments: {}",
                     toolCall.getFunction().getName(),
                     toolCall.getFunction().getArguments());
             Map<String, Object> arguments = toolCall.getFunction().getArguments();
@@ -1034,10 +1033,9 @@ public class Ollama {
                             .map(Object::toString)
                             .collect(Collectors.joining(", "));
             request.getMessages()
-                    .add(
-                            new OllamaChatMessage(
-                                    OllamaChatMessageRole.TOOL,
-                                    "[TOOL_RESULTS] " + toolName + "(" + argumentKeys + "): " + res + " [/TOOL_RESULTS]"));
+                    .add(new OllamaChatMessage(
+                            OllamaChatMessageRole.TOOL,
+                            "[TOOL_RESULTS] " + toolName + "(" + argumentKeys + "): " + res + " [/TOOL_RESULTS]"));
         }
     }
 

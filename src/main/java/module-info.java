@@ -5,7 +5,6 @@ module ollama4j {
     requires org.jspecify;
     requires tools.jackson.core;
     requires tools.jackson.databind;
-    requires tools.jackson.dataformat.yaml;
     requires jakarta.validation;
 
     exports io.github.ollama4j;
