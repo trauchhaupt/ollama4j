@@ -16,6 +16,7 @@ import static io.github.ollama4j.utils.Utils.getObjectMapper;
  * Specific chat-API result that contains the chat history sent to the model and appends the answer as {@link OllamaChatResult} given by the
  * {@link OllamaChatMessageRole#ASSISTANT} role.
  */
+@SuppressWarnings("unused")
 public class OllamaChatResult {
 
     private final List<OllamaChatMessage> chatHistory;

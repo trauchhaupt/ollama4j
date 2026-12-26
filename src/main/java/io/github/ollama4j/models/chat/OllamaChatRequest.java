@@ -29,7 +29,7 @@ import java.util.Map;
  * "https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Generate
  * Chat Completion</a>
  */
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 public class OllamaChatRequest extends OllamaCommonRequest<OllamaChatRequest> implements OllamaRequestBody {
 
     private List<OllamaChatMessage> messages = new ArrayList<>();

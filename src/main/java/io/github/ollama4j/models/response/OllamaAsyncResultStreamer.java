@@ -54,10 +54,9 @@ public class OllamaAsyncResultStreamer extends Thread {
      */
     private long responseTime = 0;
 
-    public OllamaAsyncResultStreamer(
-            HttpRequest.Builder requestBuilder,
-            OllamaGenerateRequest ollamaRequestModel,
-            long requestTimeoutSeconds) {
+    public OllamaAsyncResultStreamer(HttpRequest.Builder requestBuilder,
+                                     OllamaGenerateRequest ollamaRequestModel,
+                                     long requestTimeoutSeconds) {
         this.requestBuilder = requestBuilder;
         this.ollamaRequestModel = ollamaRequestModel;
         this.completeResponse = "";
@@ -86,7 +85,7 @@ public class OllamaAsyncResultStreamer extends Thread {
     public void run() {
         ollamaRequestModel.setStream(true);
         long startTime = System.currentTimeMillis();
-        try (HttpClient httpClient = HttpClient.newHttpClient()){
+        try (HttpClient httpClient = HttpClient.newHttpClient()) {
             HttpRequest request =
                     requestBuilder
                             .POST(

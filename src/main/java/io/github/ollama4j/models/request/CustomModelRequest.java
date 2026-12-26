@@ -13,7 +13,7 @@ import java.util.Map;
 
 import static io.github.ollama4j.utils.Utils.getObjectMapper;
 
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 public class CustomModelRequest {
     private String model;
     private String from;
