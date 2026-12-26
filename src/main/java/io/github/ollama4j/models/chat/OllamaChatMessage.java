@@ -27,7 +27,7 @@ import static io.github.ollama4j.utils.Utils.getObjectMapper;
  * href="https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Generate
  * chat completion</a>
  */
-@SuppressWarnings({"NullableProblems", "unused"})
+@SuppressWarnings({"NullableProblems", "unused", "UnusedReturnValue"})
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaChatMessage {
 

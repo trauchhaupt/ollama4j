@@ -85,9 +85,8 @@ public class OllamaAsyncResultStreamer extends Thread {
     @Override
     public void run() {
         ollamaRequestModel.setStream(true);
-        HttpClient httpClient = HttpClient.newHttpClient();
         long startTime = System.currentTimeMillis();
-        try {
+        try (HttpClient httpClient = HttpClient.newHttpClient()){
             HttpRequest request =
                     requestBuilder
                             .POST(

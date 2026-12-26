@@ -23,7 +23,7 @@ public class OllamaStructuredResult {
     private String response;
     private String thinking;
     private int httpStatusCode;
-    private long responseTime = 0;
+    private long responseTime;
     private String model;
 
     private @JsonProperty("created_at") String createdAt;
@@ -190,7 +190,7 @@ public class OllamaStructuredResult {
      */
     public Map<String, Object> getStructuredResponse() {
         return getObjectMapper()
-                .readValue(this.getResponse(), new TypeReference<Map<String, Object>>() {
+                .readValue(this.getResponse(), new TypeReference<>() {
                 });
     }
 

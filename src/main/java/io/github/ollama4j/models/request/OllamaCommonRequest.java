@@ -26,7 +26,7 @@ public abstract class OllamaCommonRequest<T extends OllamaCommonRequest<T>> {
      * or
      * <pre>{@code {"key1": "val1", "key2": "val2"} }</pre>
      */
-    @JsonProperty(value = "format", required = false, defaultValue = "json")
+    @JsonProperty(value = "format", defaultValue = "json")
     protected Object format;
 
     protected Map<String, Object> options;

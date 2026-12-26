@@ -48,16 +48,12 @@ public class ReflectionalToolFunction implements ToolFunction {
             return null;
         }
         String inputValueString = inputValue.toString();
-        switch (className) {
-            case "java.lang.Integer":
-                return Integer.parseInt(inputValueString);
-            case "java.lang.Boolean":
-                return Boolean.valueOf(inputValueString);
-            case "java.math.BigDecimal":
-                return new BigDecimal(inputValueString);
-            default:
-                return inputValueString;
-        }
+        return switch (className) {
+            case "java.lang.Integer" -> Integer.parseInt(inputValueString);
+            case "java.lang.Boolean" -> Boolean.valueOf(inputValueString);
+            case "java.math.BigDecimal" -> new BigDecimal(inputValueString);
+            default -> inputValueString;
+        };
     }
 
     public Object getFunctionHolder() {
